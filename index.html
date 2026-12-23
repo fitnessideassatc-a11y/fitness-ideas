@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fitness Ideas</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fitness Ideas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0b0b0a;--ivory:#f4f4e6;--card:#ffffff;--line:#dcdeca;--mute:#5f6055;--gold:#e6e8d2;--ok:#1f6b45;--bad:#a33a22}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#c9cbb6;color:var(--ink);font:500 16px/1.45 Outfit,'Hind Siliguri',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.01em;line-height:1.1;font-weight:600}h2{font-size:20px;line-height:1.25;font-weight:600}h3{font-size:17px;font-weight:600;line-height:1.25}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+input,select{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;user-select:text;-webkit-user-select:text}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+small,.m{color:var(--mute);font-size:14px}
+.btn{display:block;width:100%;min-height:56px;border-radius:18px;background:linear-gradient(#4a4a46,#0b0b0a 46%,#000);box-shadow:0 8px 18px #0000002e,inset 0 1px #ffffff38;font-size:17px;color:var(--ivory);font-weight:600;text-align:center;padding:10px 16px}
+.btn:active,.row:active,.ev:active{transform:scale(.98)}.btn.g{background:linear-gradient(#fff,#e6e8d2);color:var(--ink)}.btn.o{background:none;border:1.5px solid;box-shadow:none;color:inherit}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+#app{height:100%;max-width:460px;margin:auto;background:var(--ivory);position:relative;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+#view{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#view::-webkit-scrollbar{display:none}
+.in{animation:in .24s ease-out}@keyframes in{from{opacity:0;transform:translateX(22px)}}
+.pad{padding:18px 16px 28px;display:grid;gap:14px}
+.dark{background:var(--ink);color:var(--ivory)}.dark small,.dark .m{color:#c3c5b2}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px}.top h2{flex:1}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}.ic svg{width:24px;height:24px}
+.dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:44px;height:44px;border-radius:14px;background:#000 url(logo.png) center/88% no-repeat;border:1px solid #4a4a44;color:transparent;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.auth{display:flex;flex-direction:column;background:#000;color:var(--ivory)}.auth .hd{padding:14px 16px 26px;display:grid;justify-items:center;gap:8px;text-align:center;position:relative}.auth .hd img{width:104px;height:auto}.auth .hd p{color:#c3c5b2}.auth .hd .ic{position:absolute;left:8px;top:8px}
+.auth form{flex:1;background:var(--ivory);color:var(--ink);border-radius:30px 30px 0 0;padding:24px 16px 32px;display:grid;gap:16px;align-content:start}
+.wel{background:#000;color:var(--ivory);display:grid;grid-template-rows:1fr auto;padding:24px 20px 30px}.wel .l{align-self:center;display:grid;justify-items:center;gap:14px;text-align:center}.wel img{width:min(68vw,270px);height:auto}.wel h1{font-size:40px;margin-bottom:-6px}.wel .l p{color:#c3c5b2}.wel .a{display:grid;gap:12px}.spl img{animation:lg .9s ease-out}@keyframes lg{from{opacity:0;transform:scale(.8)}}
+#err{color:var(--bad);font-weight:600;font-size:15px}#err:empty{display:none}.lnk{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-align:center}
+.pw{position:relative}.pw input{padding-right:76px}.pw button{position:absolute;right:4px;top:4px;height:44px;padding:0 14px;font-weight:600;font-size:14px}
+.fnd{background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:16px;display:grid;gap:4px}.fnd .pill,.who .pill{justify-self:start}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid #6b6c62;border-radius:30px;padding:5px 14px 5px 6px;height:44px;font-size:15px;max-width:130px}.chip b{width:30px;height:30px;border-radius:50%;background:var(--ivory);color:#000;display:grid;place-items:center;flex:none}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{height:44px;border:1px solid #6b6c62;border-radius:14px;padding:0 12px;font-weight:600;font-size:15px;flex:none}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px 10px;box-shadow:0 5px 16px #0b0b0a0d}.sec>p{color:var(--mute);margin-top:4px}.li{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:12px 2px}.li+.li{border-top:1px solid var(--line)}.li div{flex:1}.li svg{width:20px;height:20px;transform:scaleX(-1);flex:none}
+.who{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;padding-bottom:16px}.who>b{width:76px;height:76px;border-radius:50%;background:#000;color:var(--ivory);display:grid;place-items:center;font-weight:700;font-size:30px}.who div{display:grid;gap:4px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.art{display:block;width:100%}
+.po{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:100%;min-height:176px;padding:22px 20px;background:#000;color:var(--ivory);text-align:left}button.po{border-radius:24px}.po em{font-style:normal;font-size:14px;color:#c3c5b2}.po b{font-size:34px;line-height:1.06;letter-spacing:-.015em;font-weight:600;overflow-wrap:break-word;max-width:100%}.po i{margin-top:auto;font-style:normal;font-size:15px;font-weight:600;background:var(--ivory);color:#000;border-radius:20px;padding:5px 13px}
+.car button.po:nth-child(even){background:var(--gold);color:#000}.car button.po:nth-child(even) i{background:#000;color:var(--ivory)}.car button.po:nth-child(even) em{color:#4c4d43}
+.dy{display:grid;align-content:center;justify-items:center;background:#000;color:var(--ivory);line-height:1.1}.dy b{font-size:32px;font-weight:600}.dy span{font-size:14px}
+a.po,a.row,a.btn{text-decoration:none;color:inherit}a.po{color:var(--ivory);border-radius:24px}a.btn{color:var(--ivory);display:grid;place-items:center}.car a.po:nth-child(even){background:var(--gold);color:#000}.car a.po:nth-child(even) i{background:#000;color:var(--ivory)}.car a.po:nth-child(even) em{color:#4c4d43}
+.big .po{min-height:236px;padding:24px 22px}.big .po b{font-size:clamp(42px,13vw,54px);line-height:1}.big .po em{font-size:16px}.big .po i{font-size:17px;padding:9px 18px}.car .po{min-height:196px}.car .po b{font-size:36px}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}.car::-webkit-scrollbar{display:none}.car .po{flex:none;width:89%;scroll-snap-align:start}
+.qn{display:grid;grid-template-columns:minmax(0,1fr) 52px 48px 52px;align-items:center;gap:6px;font-weight:600}.qn button{height:50px;border-radius:16px;background:#000;color:var(--ivory);font-size:26px;text-align:center}.qn button:disabled{opacity:.25}.qn output{text-align:center;font-size:22px;font-weight:700}
+.sms{background:var(--gold);border-radius:6px 20px 20px 20px;padding:14px 16px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}.sub{font-size:22px!important;font-weight:500;color:var(--ivory)!important;line-height:1.2}.gs{display:grid;gap:12px}.gs[hidden]{display:none}
+.row{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:64px}.row>div{flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ev{display:grid;grid-template-columns:78px minmax(0,1fr);width:100%;min-height:104px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.ev>div{padding:14px 16px;align-self:center}.ev[hidden]{display:none}.ev h3{font-size:22px;line-height:1.15;margin-bottom:4px}
+.bar{height:14px;border-radius:9px;background:#3a3b33;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.bar.l{background:var(--line)}.bar.l i{background:var(--ink)}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--gold);color:var(--ink)}.pill.ok{background:var(--ok);color:#fff}.pill.bad{background:var(--bad);color:#fff}
+dl{margin:0;display:grid;gap:10px}dl div{display:flex;justify-content:space-between;gap:16px}dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav[hidden]{display:none}
+nav button{flex:1;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--mute);border-radius:14px}nav svg{width:24px;height:24px}nav [aria-current]{color:var(--ink);font-weight:600}nav [aria-current] svg{fill:var(--gold)}
+#shade{position:absolute;inset:0;background:#000000a8;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}#shade.on{opacity:1;pointer-events:auto}
+#sheet{position:absolute;inset:auto 0 0;background:var(--ivory);border-radius:28px 28px 0 0;padding:12px 16px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(105%);visibility:hidden;transition:transform .28s ease-out,visibility .28s;z-index:6;display:grid;gap:14px;max-height:92%;overflow-y:auto}#sheet.on{transform:none;visibility:visible}#sheet::before{content:"";width:44px;height:5px;border-radius:5px;background:#bfc2aa;margin:auto}
+.up[aria-pressed=true]{border:2px solid var(--ink)}.up[aria-pressed=true]::after{content:"Selected";font-size:13px;font-weight:600}
+#push{position:absolute;top:10px;left:10px;right:10px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 10px 34px #00000055;transform:translateY(-140%);visibility:hidden;transition:transform .3s,visibility .3s;z-index:8;display:flex;gap:12px;align-items:center}#push.on{transform:none;visibility:visible}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--ink);animation:sp .8s linear infinite;margin:18px auto}@keyframes sp{to{transform:rotate(1turn)}}
+.tk{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 12px 30px #00000026}.tk .b{padding:18px;display:grid;gap:14px}.tk hr{border:0;border-top:2px dashed var(--line);margin:0;position:relative;overflow:visible}.qr{width:min(200px,60%);margin:auto;display:block}
+.c{text-align:center}
+textarea{width:100%;min-height:110px;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);user-select:text;-webkit-user-select:text}
+input[type=file]{height:auto;padding:12px;font-size:14px}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.st div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.st b{display:block;font-size:24px;letter-spacing:-.02em}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:500}.sw input{width:26px;height:26px;accent-color:#000;flex:none}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px 12px;align-items:center;font-size:15px}.pr input{height:46px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seg button{min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:center;font-weight:600;padding:6px}.seg [aria-pressed=true]{background:#000;color:var(--ivory);border-color:#000}
+.act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.act .btn{min-height:46px;box-shadow:none;font-size:15px}
+.pill.w{background:#f3dfa2}.uqr{width:170px;height:170px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;margin:auto;display:grid;place-items:center;padding:8px;text-align:center}
+.row.dark{background:var(--ink)}
+
+#app{padding-top:env(safe-area-inset-top,0px);background:#000}#view{background:var(--ivory)}
+button:disabled{opacity:.55}form.pad[hidden]{display:none}
+</style></head><body>
+<div id="app"><main id="view"></main><nav id="tabs" aria-label="Main" hidden></nav><div id="push" role="status"></div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,deleteUser,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,doc,getDoc,getDocs,setDoc,deleteDoc,updateDoc,addDoc,collection,query,where,orderBy,limit,onSnapshot,writeBatch,serverTimestamp,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBuWNwFXdHO8QQc5ZSnKBkzT8fCOF693UQ",
+  authDomain: "fitness-ideas-88d13.firebaseapp.com",
+  projectId: "fitness-ideas-88d13",
+  storageBucket: "fitness-ideas-88d13.firebasestorage.app",
+  messagingSenderId: "980663974950",
+  appId: "1:980663974950:web:f97714dd920f68e97bfae7"
+};
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = initializeFirestore(app, {localCache: persistentLocalCache()});
+// Members sign in with a mobile number. Firebase stores it as an address that is never emailed.
+const mailOf = m => m + "@fitness-ideas-88d13.firebaseapp.com";
+
+const LEVELS = ["Associate","Supervisor","World Team","Active World Team","GET Team","GET Team 2500","Millionaire Team","Millionaire Team 7500","President Team","Chairman Club"];
+const RULES = ["No refund or change","Ticket can go to another member","Refund before the last date"];
+const STARTER = [
+  {id:"sts",n:"Shake to Success",max:2,u:true},{id:"ldr",n:"Leadership Training (LDR)",max:2,u:true},{id:"smt",n:"Supervisor Mega Training",max:2,u:true},
+  {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
+];
+
+// ---------- helpers ----------
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const val = i => $(i).value.trim();
+const digits = v => String(v).replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+const okMobile = m => /^[6-9]\d{9}$/.test(m), okMail = e => !e || /^\S+@\S+\.\S+$/.test(e), okUpi = u => /^[\w.-]+@[\w.-]+$/.test(u);
+const cleanId = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g,"");
+const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g,"");
+const num = n => Number(n).toLocaleString("en-IN");
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const dt = (d,o={weekday:"short",day:"numeric",month:"short",year:"numeric"}) => d ? new Date(d+"T00:00").toLocaleDateString("en-IN",o) : "Date to be announced";
+const store = (k,v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k,v); } catch { return null; } };
+const PATHS = {home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",cal:"M4 5h16v16H4zM4 10h16M8 2v5M16 2v5",tk:"M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 7v10",me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 4-6 8-6s7 1 8 6",bell:"M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",back:"M15 5l-7 7 7 7",sun:"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M1 12h2M21 12h2M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+
+// ---------- state ----------
+let v = "splash", hist = [], f = {}, lang = store("lang") || "en";
+let myUid = "", me = null, admin = false, joining = false, found = null, qr = "", subs = [], started = false;
+let E = [], notices = [], volume = null, cfg = {}, admins = [], counts = null, person = null;
+const AUTH = ["splash","welcome","up1","up2","signin","forgot"];
+const main = () => E.filter(e => !e.vac && !e.g && (!e.d || e.d >= today())).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1);
+const vac = () => E.find(e => e.vac), lsd = () => E.find(e => e.id === "lsd");
+const places = () => E.filter(e => e.g && e.d >= today()).sort((a,b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+const myNotices = () => notices.filter(n => n.to === "Everyone" || n.to === me?.level || (n.to === "GET Team and above" && LEVELS.indexOf(me?.level) >= 4));
+
+// ---------- pieces ----------
+const logo = '<img src="logo.png" alt="Fitness Ideas logo" width="372" height="362">';
+const langBtn = () => `<button type="button" class="lang" data-act="lang">${lang === "en" ? "বাংলা" : "English"}</button>`;
+const top = (t,b=1) => `<header class="top dark">${b ? `<button class="ic" data-back aria-label="Back">${ic("back")}</button>` : ""}<h2>${t}</h2>${b ? "" : langBtn()}</header>`;
+const row = (i,h,m,go,r="") => `<button class="row" data-go="${go}"><span class="ic dark">${ic(i)}</span><div><h3>${h}</h3><small>${m}</small></div>${r}</button>`;
+const li = (t,d,a,x="") => `<button class="li" ${a}><div><h3>${t}</h3><small>${d}</small></div>${x}${ic("back")}</button>`;
+const fld = (l,k,value="",a="") => `<label><span>${l}</span><input id="${k}" value="${esc(value)}" ${a}></label>`;
+const pw = (l,k,a="new-password") => `<label><span>${l}</span><span class="pw"><input id="${k}" type="password" autocomplete="${a}"><button type="button" data-eye="${k}">Show</button></span></label>`;
+const pick = (l,k,list,cur) => `<label><span>${l}</span><select id="${k}">${list.map(x => `<option${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+const err = '<div id="err" role="alert"></div>', TEL = 'type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="10-digit number"';
+const authPage = (t,p,id,b) => `<div class="auth"><div class="hd"><button class="ic" data-back aria-label="Back">${ic("back")}</button>${logo}<h1>${t}</h1><p>${p}</p></div><form id="${id}" novalidate>${b}</form></div>`;
+const card = (l,go="") => `<div class="row"><div><h3>${l}</h3>${go ? `<small>${go}</small>` : ""}</div></div>`;
+const ext = e => `href="${esc(e.link)}" target="_blank" rel="noopener"`;
+const face = (e,k="") => `${k ? `<em>${k}</em>` : ""}<b>${esc(e.n)}</b><i>${e.vac ? (e.link ? "Register now" : "Registration opens soon") : e.id === "lsd" ? places().length + " places to choose from" : dt(e.d) + (e.t ? ", " + esc(e.t) : "")}</i>`;
+const poster = (e,k) => e.vac && e.link ? `<a class="po" ${ext(e)}>${face(e,k)}</a>` : `<button class="po" data-go="e:${esc(e.id)}">${face(e,k)}</button>`;
+const line = (id,h,m,a,b,find="") => `<button class="ev" data-go="e:${esc(id)}" data-s="${esc(find)}"><span class="dy"><b>${a}</b><span>${b}</span></span><div><h3>${esc(h)}</h3><small>${m}</small></div></button>`;
+const one = e => line(e.id, e.pl || e.n, e.d ? `${dt(e.d,{weekday:"long"})}, ${esc(e.t)}${e.ven ? "<br>" + esc(e.ven) : ""}` : "Date to be announced", e.d ? new Date(e.d+"T00:00").getDate() : "–", e.d ? dt(e.d,{month:"short"}) : "Soon", (e.pl + " " + e.ven).toLowerCase());
+const list = () => main().map(e => e.id === "lsd" ? line("lsd", e.n, "Choose the place you want", places().length, "places") : one(e)).join("") || card("No events yet","New events will show here.");
+const bigVac = () => vac() ? `<div class="big">${poster(vac(),"Vacation")}</div>` : "";
+const who = () => `<div class="who"><b>${esc(me.name[0])}</b><div><h3 style="font-size:21px">${esc(me.name)}</h3><span class="pill">${esc(me.level)}</span><small>${esc(me.id)} · ${esc(me.m)}</small></div></div>`;
+const file = (l,k,a) => `<label><span>${l}</span><input id="${k}" type="file" accept="${a}"></label>`, XL = ".xlsx,.xls,.csv";
+const priceGrid = e => `<h2>Price for each level (₹)</h2><div class="pr">${LEVELS.map((l,i) => `<label for="p-${i}">${l}</label><input id="p-${i}" inputmode="numeric" value="${e.pr?.[i] || ""}">`).join("")}</div>`;
+const qrBox = () => `<div id="qrs">${qr ? `<img class="uqr" src="${esc(qr)}" alt="Saved QR code">` : ""}</div>`;
+
+// ---------- screens ----------
+const V = {
+splash: () => `<div class="wel spl"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div></div>`,
+welcome: () => `<div class="wel"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div><div class="a"><button class="btn g" data-go="up1">Create account</button><button class="btn o" data-go="signin">Sign in</button><button class="lnk" data-act="lang">${lang === "en" ? "বাংলা" : "English"}</button></div></div>`,
+up1: () => authPage("Create account","Start with your Herbalife ID","fUp1", fld("Herbalife ID","hid",f.id,'autocomplete="off" autocapitalize="characters"') + err + '<button class="btn">Continue</button><button type="button" class="lnk" data-go="signin">I already have an account</button>'),
+up2: () => authPage(found ? "We found you" : "Your details", found ? "Check your name and level" : "This ID is not on our list yet", "fUp2",
+  (found ? `<div class="fnd"><small>${esc(f.id)}</small><h2>${esc(found.name)}</h2><span class="pill">${esc(found.level)}</span></div>` : fld("Full name","nm","",'autocomplete="name"') + pick("Level","lv",["Choose your level",...LEVELS])) +
+  fld("Mobile number","mob","",TEL) + fld("Email (optional)","eml","",'type="email" autocomplete="email"') + pw("Create password","p1") + pw("Confirm password","p2") + err + '<button class="btn">Create account</button>'),
+signin: () => authPage("Sign in","Welcome back to Fitness Ideas","fIn", fld("Mobile number","mob","",TEL) + pw("Password","p1","current-password") + err + '<button class="btn">Sign in</button><button type="button" class="lnk" data-go="forgot">Forgot password?</button>'),
+forgot: () => authPage("Forgot password","Sign in with OTP is coming soon","fNo", '<p>Please contact your organizer for now.</p><button type="button" class="btn" data-back>Go back</button>'),
+home: () => `<header class="top dark"><span class="mark" aria-hidden="true"></span><div style="flex:1"><small style="display:block;font-size:13px">Welcome back</small><span style="display:block;font-size:15px;font-weight:600">${esc(me.name)}</span></div><button class="ic" data-go="notes" aria-label="Notifications">${ic("bell")}${myNotices()[0] && myNotices()[0].id !== store("seen") ? '<i class="dot"></i>' : ""}</button></header>
+<div class="pad">${bigVac()}${main().length ? `<h2>Next events</h2><div class="car">${main().map(e => poster(e)).join("")}</div>` : ""}
+${volume ? `<button class="row dark" data-go="volume" style="display:block;border:0"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><h3>Requalify</h3><span>${num(Math.max(0,volume.n-volume.v))} points to go</span></div><div class="bar"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div></button>` : ""}
+<h2>All events</h2>${list()}</div>`,
+events: () => top("Events",0) + `<div class="pad">${bigVac()}${list()}</div>`,
+tickets: () => top("My tickets",0) + `<div class="pad"><div class="c" style="padding:48px 12px;display:grid;gap:14px"><h2>No tickets yet</h2><p class="m">Ticket booking opens soon.</p><button class="btn" data-tab="events">Browse events</button></div></div>`,
+me: () => `<header class="top dark"><h2>Profile</h2><span class="chip"><b>${esc(me.name[0])}</b><span>${esc(me.name.split(" ")[0])}</span></span>${langBtn()}</header><div class="pad">
+<section class="sec" style="padding-bottom:18px">${who()}<button class="btn o" data-go="edit">Edit Profile</button></section>
+<section class="sec"><h2>Wellness Tools</h2><p>Track and manage your physical wellness metrics.</p>${li("BMI Calculator","Calculate and monitor your BMI.",'data-go="bmi"')}</section>
+<section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-act="lang"',`<span class="pill">${lang === "en" ? "English" : "বাংলা"}</span>`)}</section>
+<section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}</section>
+<section class="sec"><h2>Help & Support</h2><p>Contact the organizer.</p>${li("Talk To Us","Message the organizer on WhatsApp.",'data-go="talk"')}${li("Know My Coach","Your coach name and club code.",'data-go="coach"')}</section>
+${admin ? `<section class="sec"><h2>Admin</h2><p>Only admins see this.</p>${li("Admin Panel","Events, members and messages.",'data-go="admin"')}</section>` : ""}
+<button class="btn" data-act="out">Sign out</button></div>`,
+edit: () => top("Edit Profile") + `<form class="pad" id="fEdit" novalidate><div class="fnd"><small>${esc(me.id)}</small><h2>${esc(me.name)}</h2><span class="pill">${esc(me.level)}</span><small>${esc(me.m)}</small></div>${me.ok ? "" : fld("Full name","nm",me.name)}${fld("Email (optional)","eml",me.email,'type="email"')}<small>To change your level or mobile number, ask the organizer.</small>${err}<button class="btn">Save changes</button></form>`,
+pass: () => top("Change Password") + `<form class="pad" id="fPass" novalidate>${pw("Current password","p0","current-password")}${pw("New password","p1")}${pw("Confirm password","p2")}${err}<button class="btn">Update password</button></form>`,
+bmi: () => top("BMI Calculator") + `<form class="pad" id="fBmi" novalidate><div class="two">${fld("Height (cm)","ht","",'inputmode="decimal"')}${fld("Weight (kg)","wt","",'inputmode="decimal"')}</div>${err}<button class="btn">Calculate</button><div id="res"></div><small>General ranges for adults, not a diagnosis.</small></form>`,
+talk: () => top("Talk To Us") + `<div class="pad"><div class="sec" style="padding-bottom:20px;display:grid;gap:14px"><h2>Message the organizer</h2>${cfg.wa ? `<a class="btn" href="https://wa.me/91${esc(cfg.wa)}" target="_blank" rel="noopener">Open WhatsApp</a>` : "<p>The WhatsApp number will be added soon.</p>"}</div></div>`,
+coach: () => top("Know My Coach") + `<div class="pad">${card("Coach details","Your coach details will be added soon.")}</div>`,
+notes: () => { const a = myNotices(); if (a[0]) store("seen",a[0].id); return top("Notifications") + `<div class="pad">${a.map(n => `<div class="row"><span class="ic dark">${ic("bell")}</span><div><h3>${esc(n.t)}</h3><small>${esc(n.b)}</small></div></div>`).join("") || '<p class="m">No notifications yet.</p>'}</div>`; },
+volume: () => top("Requalify") + `<div class="pad"><div class="row" style="display:grid;gap:12px;padding:20px"><h1>${num(Math.max(0,volume.n-volume.v))} points short</h1><div class="bar l"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div><dl><div><dt>Your volume</dt><dd>${num(volume.v)}</dd></div><div><dt>Needed</dt><dd>${num(volume.n)}</dd></div></dl></div></div>`,
+lsd: () => top("Lifestyle Day (LSD)") + `<div class="pad"><label><span>Search a place</span><input id="ls" type="search" autocomplete="off"></label><div id="ll" class="gs">${places().map(one).join("") || '<p class="m">New places will be added soon.</p>'}</div><p class="m" id="ln" hidden>No place found with this name.</p></div>`,
+e: id => { if (id === "lsd") return V.lsd(); const e = E.find(x => x.id === id); if (!e) return top("Event") + `<div class="pad">${card("This event is no longer available")}</div>`;
+  if (e.vac) return top("Vacation") + `<div class="po">${face(e)}</div><div class="pad">${card("Registration opens soon","We will tell you here when it opens.")}</div>`;
+  return top("Event") + `<div class="po">${face(e)}</div><div class="pad"><dl><div><dt>Date</dt><dd>${dt(e.d)}</dd></div><div><dt>Time</dt><dd>${esc(e.t || "To be announced")}</dd></div><div><dt>Venue</dt><dd>${esc(e.ven || "To be announced")}</dd></div><div><dt>Tickets per person</dt><dd>${e.max || "No limit"}</dd></div><div><dt>If you cannot come</dt><dd>${esc(e.c)}</dd></div></dl>${e.x ? `<p>${esc(e.x)}</p>` : ""}${card("Ticket booking opens soon")}</div>`; },
+
+admin: () => top("Admin Panel") + `<div class="pad"><div class="st"><div><b>${counts ? num(counts[0]) : "…"}</b><small>IDs on list</small></div><div><b>${counts ? num(counts[1]) : "…"}</b><small>Accounts opened</small></div></div><section class="sec">${li("Events","Dates, prices by level and rules.",'data-go="aev"')}${li("Members","Find a member and correct the level.",'data-go="amb"')}${li("Upload lists","Member list and volume from Excel.",'data-go="aup"')}${li("Messages","Send a notice inside the app.",'data-go="ams"')}${li("Admin team","You and up to 5 people.",'data-go="atm"')}${li("Settings","WhatsApp number for Talk To Us.",'data-go="aset"')}</section></div>`,
+aev: () => top("Events") + `<div class="pad">${E.length ? "" : '<div class="row"><div><h3>Start with your programs</h3><small>Adds your 5 programs and Sundarban Escape. You then fill in dates and prices.</small></div></div><button class="btn" data-do="starter">Add my programs</button>'}<button class="btn${E.length ? "" : " o"}" data-go="ae:new">Add event</button>${vac() ? row("sun",esc(vac().n),vac().link ? "Registration link added" : "Add the registration link","avc") : ""}${lsd() ? row("cal","LSD places",places().length + " places, each with its own payment","alsd") : ""}${E.filter(e => !e.vac && !e.g).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1).map(e => row("cal",esc(e.n),e.id === "lsd" ? "Prices and rules for every place" : dt(e.d),"ae:" + e.id)).join("")}</div>`,
+ae: id => { const e = E.find(x => x.id === id) || {n:"",d:"",t:"",ven:"",x:"",u:false,c:RULES[0],pm:"team",upi:"",max:2}; qr = e.q || ""; const hide = id === "lsd" ? " hidden" : "";
+  return top(id === "new" ? "Add event" : "Edit event") + `<form class="pad" id="fEv" data-id="${esc(id)}" novalidate>${fld("Event name","en",e.n)}<div class="gs"${hide}><div class="two">${fld("Date","ed",e.d,'type="date"')}${fld("Time","et",e.t,'placeholder="10:00 AM"')}</div>${fld("Venue","ev",e.ven)}</div><label><span>About the event</span><textarea id="ex">${esc(e.x)}</textarea></label>${fld("Tickets per person (0 means no limit)","emx",e.max ?? 2,'inputmode="numeric"')}
+<label class="sw"><span>UMS needed (GET Team and above)</span><input id="eu" type="checkbox"${e.u ? " checked" : ""}></label>${pick("If someone cannot come","ec",RULES,e.c)}
+<div class="gs"${hide}><h2>Payment</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}</div>${priceGrid(e)}${err}<button class="btn">Save event</button>${id === "new" || id === "lsd" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this event</button>`}</form>`; },
+avc: () => top("Vacation") + `<form class="pad" id="fVac" novalidate>${fld("Name","vn",vac()?.n)}${fld("Registration link","vl",vac()?.link,'type="url" inputmode="url" autocapitalize="off" placeholder="https://"')}<small>When a member taps the vacation, this link opens directly.</small>${err}<button class="btn">Save vacation</button></form>`,
+alsd: () => top("LSD places") + `<div class="pad"><button class="btn" data-go="apl:new">Add place</button>${places().map(e => row("cal",esc(e.pl),dt(e.d) + ", " + esc(e.upi),"apl:" + e.id)).join("")}<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Add many places</h2><small>Columns: Place, Date (DD/MM/YYYY), Time, Venue, UPI ID</small>${file("Excel or CSV file","xp",XL)}<label><span>Or paste rows</span><textarea id="tp" placeholder="Contai, 26/01/2027, 9:00 AM, Town Hall, name@bank"></textarea></label>${err}<button class="btn" data-do="load" data-x="p">Add places</button></section></div>`,
+apl: id => { const e = E.find(x => x.id === id) || {t:"9:00 AM"}; qr = e.q || ""; return top(id === "new" ? "Add place" : "Edit place") + `<form class="pad" id="fPl" data-id="${esc(id)}" novalidate>${fld("Place","lp",e.pl)}<div class="two">${fld("Date","ed",e.d,'type="date"')}${fld("Time","et",e.t)}</div>${fld("Venue","ev",e.ven)}<h2>Payment for this place</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}${err}<button class="btn">Save place</button>${id === "new" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this place</button>`}</form>`; },
+amb: () => top("Members") + `<div class="pad"><form id="fFind" novalidate class="gs">${fld("Herbalife ID or mobile number","fq","",'autocomplete="off"')}${err}<button class="btn">Find member</button></form>${person ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${esc(person.name)}</h2><small>${esc(person.id)}${person.m ? " · " + esc(person.m) : " · no account yet"}</small>${pick("Level","pl",LEVELS,person.level)}<button class="btn" data-do="level">Save level</button></section>` : ""}</div>`,
+aup: () => top("Upload lists") + `<div class="pad">${[["m","Member list","Columns: ID, Name, Level","Add members"],["v","Volume","Columns: ID, Volume, Needed","Update volume"]].map(([k,h,c,b]) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${h}</h2><small>${c}</small>${file("Excel or CSV file","x"+k,XL)}<label><span>Or paste rows</span><textarea id="t${k}"></textarea></label><button class="btn" data-do="load" data-x="${k}">${b}</button></section>`).join("")}${err}</div>`,
+ams: () => top("Messages") + `<form class="pad" id="fMsg" novalidate>${pick("Send to","mt",["Everyone","GET Team and above",...LEVELS])}${fld("Title","mh","",'maxlength="60"')}<label><span>Message</span><textarea id="mb" maxlength="300"></textarea></label>${err}<button class="btn">Send message</button><small>Members see this in the app now. SMS and phone alerts come in a later step.</small></form>`,
+atm: () => top("Admin team") + `<div class="pad">${admins.map(a => `<div class="row"><span class="ic dark">${ic("me")}</span><div><h3>${esc(a.name)}</h3><small>${esc(a.m)}</small></div>${a.id === auth.currentUser?.uid ? '<span class="pill">You</span>' : `<button class="lnk" data-do="rmadmin" data-x="${esc(a.id)}">Remove</button>`}</div>`).join("")}${admins.length < 6 ? `<form id="fAdm" novalidate class="gs">${fld("Mobile number","mob","",TEL)}<small>The person must open an account in the app first.</small>${err}<button class="btn">Add admin</button></form>` : "<small>You have added 5 people.</small>"}<small>Every admin has the same access.</small></div>`,
+aset: () => top("Settings") + `<form class="pad" id="fSet" novalidate>${fld("WhatsApp number","mob",cfg.wa,TEL)}${err}<button class="btn">Save</button></form>`
+};
+
+// ---------- language ----------
+const BN = {'Create account':'অ্যাকাউন্ট খুলুন','Sign in':'সাইন ইন','Events, tickets and your progress':'ইভেন্ট, টিকিট আর আপনার অগ্রগতি','Start with your Herbalife ID':'আগে আপনার Herbalife ID দিন','Continue':'এগিয়ে যান','I already have an account':'আমার অ্যাকাউন্ট আছে','We found you':'আপনাকে পেয়েছি','Your details':'আপনার তথ্য','Check your name and level':'নাম আর লেভেল মিলিয়ে নিন','This ID is not on our list yet':'এই ID এখনও তালিকায় নেই','Full name':'পুরো নাম','Level':'লেভেল','Choose your level':'লেভেল বাছুন','Mobile number':'মোবাইল নম্বর','Email (optional)':'ইমেল (না দিলেও চলবে)','Admin':'অ্যাডমিন','Admin Panel':'অ্যাডমিন প্যানেল','Tickets per person':'একজন কটা টিকিট','No limit':'যত ইচ্ছা','Buy more tickets':'আরও টিকিট কাটুন','Download PDF':'PDF ডাউনলোড','Paid':'দেওয়া হয়েছে','Payment':'পেমেন্ট','Booked on':'কাটার সময়','Booked by':'যিনি কেটেছেন','Total':'মোট','If you cannot come':'আসতে না পারলে','Spouse full name':'স্বামী/স্ত্রীর পুরো নাম','Checking payment':'পেমেন্ট যাচাই চলছে','Register now':'রেজিস্ট্রেশন করুন','Registration opens soon':'রেজিস্ট্রেশন শীঘ্রই শুরু','Tap to register':'চাপলেই রেজিস্ট্রেশন','Choose the place you want':'পছন্দের জায়গা বাছুন','places':'জায়গা','Search a place':'জায়গা খুঁজুন','Place':'জায়গার নাম','Overdue':'সময় পেরিয়েছে','Not needed for your level':'আপনার লেভেলে লাগবে না','Password':'পাসওয়ার্ড','Create password':'পাসওয়ার্ড তৈরি করুন','Confirm password':'আবার পাসওয়ার্ড দিন','Show':'দেখুন','Hide':'লুকান','Welcome back to Fitness Ideas':'Fitness Ideas-এ আবার স্বাগত','Forgot password?':'পাসওয়ার্ড ভুলে গেছেন?','Forgot password':'পাসওয়ার্ড ভুলে গেছেন','Use the demo account':'ডেমো অ্যাকাউন্ট দিয়ে দেখুন','We will send an OTP to your mobile':'আপনার মোবাইলে OTP যাবে','Send OTP':'OTP পাঠান','Enter OTP':'OTP দিন','Type the 6-digit code to sign in':'৬ সংখ্যার কোড দিয়ে সাইন ইন করুন','Verify and sign in':'যাচাই করে সাইন ইন','Send again':'আবার পাঠান','Welcome back':'আবার স্বাগত','Home':'হোম','Events':'ইভেন্ট','Tickets':'টিকিট','Profile':'প্রোফাইল','Next event':'পরের ইভেন্ট','Requalify':'রিকোয়ালিফাই','Vacation':'ভ্যাকেশন','You have qualified':'আপনি কোয়ালিফাই করেছেন','Next events':'সামনের ইভেন্ট','All events':'সব ইভেন্ট','Due':'বাকি','Paid':'দেওয়া হয়েছে','Booked':'বুক হয়েছে','Confirmed':'কনফার্ম','Qualified':'কোয়ালিফায়েড','Edit Profile':'প্রোফাইল বদলান','Wellness Tools':'ওয়েলনেস টুলস','Track and manage your physical wellness metrics.':'নিজের শরীরের মাপজোখের হিসাব রাখুন।','BMI Calculator':'BMI ক্যালকুলেটর','Calculate and monitor your BMI.':'আপনার BMI হিসাব করুন।','Account':'অ্যাকাউন্ট','Passwords and app preferences.':'পাসওয়ার্ড আর অ্যাপের সেটিং।','Change Password':'পাসওয়ার্ড বদলান','Update your account password.':'অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।','Switch Language':'ভাষা বদলান','Choose your preferred language.':'পছন্দের ভাষা বাছুন।','Your tickets and recharge.':'আপনার টিকিট আর রিচার্জ।','My Events':'আমার ইভেন্ট','View your tickets and attended events.':'আপনার টিকিট আর ইভেন্ট দেখুন।','Universal Recharge (UMS)':'ইউনিভার্সাল রিচার্জ (UMS)','View the recharge and pay your monthly fee.':'রিচার্জ দেখুন, মাসের ফি দিন।','Help & Support':'সাহায্য','Contact the organizer.':'আয়োজকের সঙ্গে যোগাযোগ করুন।','Talk To Us':'আমাদের সঙ্গে কথা বলুন','Message the organizer on WhatsApp.':'আয়োজককে WhatsApp করুন।','Know My Coach':'আমার কোচ','Your coach name and club code.':'কোচের নাম আর ক্লাব কোড।','Sign out':'সাইন আউট','Save changes':'সেভ করুন','Current password':'এখনকার পাসওয়ার্ড','New password':'নতুন পাসওয়ার্ড','Update password':'পাসওয়ার্ড বদলান','Height (cm)':'উচ্চতা (সেমি)','Weight (kg)':'ওজন (কেজি)','Calculate':'হিসাব করুন','My tickets':'আমার টিকিট','No tickets yet':'এখনও টিকিট নেই','Browse events':'ইভেন্ট দেখুন','Notifications':'নোটিফিকেশন','Date':'তারিখ','Time':'সময়','Venue':'জায়গা','To be announced':'পরে জানানো হবে','Name':'নাম','Amount':'টাকা','Your price':'আপনার দাম','Monthly recharge':'মাসিক রিচার্জ','Pay recharge':'রিচার্জ করুন','Go to recharge':'রিচার্জে যান','Recharge needed first':'আগে রিচার্জ করতে হবে','Check my price and book':'আমার দাম দেখে বুক করুন','View ticket':'টিকিট দেখুন','Book your seat':'সিট বুক করুন','View booking':'বুকিং দেখুন','Event':'ইভেন্ট','Ticket':'টিকিট','Your volume':'আপনার ভলিউম','Needed':'দরকার','Demo payment. No money will move.':'ডেমো পেমেন্ট। কোনো টাকা কাটবে না।','Confirming payment':'পেমেন্ট যাচাই হচ্ছে','Please keep the app open':'অ্যাপ খোলা রাখুন',
+'Enter your Herbalife ID.':'আপনার Herbalife ID দিন।','Enter your full name.':'পুরো নাম দিন।','Choose your level.':'লেভেল বাছুন।','Enter a valid 10-digit mobile number.':'সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।','Enter a valid email.':'সঠিক ইমেল দিন।','Use at least 8 characters for the password.':'পাসওয়ার্ড অন্তত ৮ অক্ষরের দিন।','The two passwords do not match.':'দুটো পাসওয়ার্ড মিলছে না।','Mobile number or password is not right.':'মোবাইল নম্বর বা পাসওয়ার্ড ঠিক নয়।','No account uses this number.':'এই নম্বরে কোনো অ্যাকাউন্ট নেই।','That code is not right.':'কোডটা ঠিক নয়।','Current password is not right.':'এখনকার পাসওয়ার্ড ঠিক নয়।','Enter your height and weight.':'উচ্চতা আর ওজন দিন।','Next events':'সামনের ইভেন্ট','No notifications yet.':'এখনও কোনো নোটিফিকেশন নেই।','Your tickets.':'আপনার টিকিট।','Ticket booking opens soon':'টিকিট কাটা শীঘ্রই শুরু','Ticket booking opens soon.':'টিকিট কাটা শীঘ্রই শুরু হবে।','No events yet':'এখনও ইভেন্ট নেই','New events will show here.':'নতুন ইভেন্ট এখানে দেখাবে।','This mobile number already has an account.':'এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে।','This Herbalife ID already has an account.':'এই Herbalife ID-তে আগেই অ্যাকাউন্ট আছে।','No internet. Please try again.':'ইন্টারনেট নেই। আবার চেষ্টা করুন।','Enter your password.':'পাসওয়ার্ড দিন।','Something went wrong. Please try again.':'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।','Please contact your organizer for now.':'আপাতত আয়োজকের সঙ্গে যোগাযোগ করুন।','Sign in with OTP is coming soon':'OTP দিয়ে সাইন ইন শীঘ্রই আসছে','Go back':'ফিরে যান','Open WhatsApp':'WhatsApp খুলুন','Date to be announced':'তারিখ পরে জানানো হবে','Your account is ready.':'আপনার অ্যাকাউন্ট তৈরি।','Welcome to Fitness Ideas':'Fitness Ideas-এ স্বাগত'};
+const tl = r => { if (lang !== "bn") return; const w = document.createTreeWalker(r,4); let n; while (n = w.nextNode()) { const k = n.data.trim(); if (BN[k]) n.data = n.data.replace(k,BN[k]); } };
+
+// ---------- navigation ----------
+const TABS = [["home","Home","home"],["events","Events","cal"],["tickets","Tickets","tk"],["me","Profile","me"]];
+const draw = keep => {
+  const i = v.indexOf(":"), k = i < 0 ? v : v.slice(0,i), a = i < 0 ? "" : v.slice(i+1), y = $("view").scrollTop, out = AUTH.includes(k);
+  if (!out && !me) return;
+  if (/^a(dmin|ev|e|vc|lsd|pl|mb|up|ms|tm|set)$/.test(k) && !admin) { v = "home"; return draw(); }
+  if (k === "volume" && !volume) { v = "home"; return draw(); }
+  $("view").innerHTML = `<div class="${keep ? "" : "in"}"${out ? ' style="min-height:100%;display:grid"' : ""}>${V[k](a)}</div>`;
+  $("view").scrollTop = keep ? y : 0;
+  $("tabs").hidden = out;
+  const root = TABS.some(t => t[0] === v) ? v : hist.find(x => TABS.some(t => t[0] === x)) || "home";
+  $("tabs").innerHTML = TABS.map(t => `<button data-tab="${t[0]}"${t[0] === root ? ' aria-current="page"' : ""}>${ic(t[2])}${t[1]}</button>`).join("");
+  document.documentElement.lang = lang; tl($("app"));
+};
+// New data must not wipe what someone is typing
+const refresh = () => { if (!$("view").querySelector("form,textarea,#ls")) draw(true); };
+const go = x => { if (x === v) return; hist.push(v); history.pushState({},""); v = x; if (x === "admin") count(); if (x === "amb") person = null; draw(); };
+const tab = x => { hist = []; v = x; draw(); };
+const back = () => hist.length ? history.back() : tab(me ? "home" : "welcome");
+addEventListener("popstate", () => { if (hist.length) { v = hist.pop(); draw(); } else if (me ? v !== "home" : v !== "welcome") tab(me ? "home" : "welcome"); else history.back(); });
+let timer;
+const pop = (t,b="") => { $("push").innerHTML = `<span class="mark"></span><div><h3>${esc(t)}</h3><small>${esc(b)}</small></div>`; tl($("push")); $("push").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("push").classList.remove("on"),3800); };
+const say = m => { if ($("err")) { $("err").textContent = m; tl($("err")); if (m) $("err").scrollIntoView({block:"nearest"}); } else if (m) pop(m); };
+const why = e => { const c = String(e?.code || ""); console.error(e);
+  return c.includes("email-already-in-use") ? "This mobile number already has an account." : /invalid-credential|wrong-password|user-not-found/.test(c) ? "Mobile number or password is not right." : /network|unavailable/.test(c) ? "No internet. Please try again." : c.includes("too-many-requests") ? "Too many tries. Please wait a few minutes." : c.includes("operation-not-allowed") ? "Email/Password is not turned on in Firebase." : c.includes("api-key") ? "The Firebase key is not right." : c.includes("permission-denied") ? "You do not have permission for this." : "Something went wrong. Please try again."; };
+
+// ---------- live data ----------
+const stop = () => { subs.forEach(u => u()); subs = []; me = null; admin = false; E = []; notices = []; volume = null; admins = []; counts = null; person = null; };
+const listen = (ref,fn) => subs.push(onSnapshot(ref,fn,e => console.error(e)));
+const rows = q => q.docs.map(d => ({...d.data(),id:d.id}));
+const count = async () => { try { const r = await Promise.all(["members","users"].map(c => getCountFromServer(collection(db,c)))); counts = r.map(x => x.data().count); refresh(); } catch (e) { console.error(e); } };
+const enter = async user => {
+  stop();
+  myUid = user.uid; const ref = doc(db,"users",user.uid), snap = await getDoc(ref);
+  if (!snap.exists()) { await signOut(auth); tab("welcome"); return; }
+  me = snap.data();
+  // Pick up a corrected name or level from the member list
+  const m = await getDoc(doc(db,"members",me.id)).catch(() => null);
+  if (m?.exists()) { const {name,level} = m.data(); if (name !== me.name || level !== me.level || !me.ok) { await updateDoc(ref,{name,level,ok:true}).catch(console.error); me = {...me,name,level,ok:true}; } }
+  listen(ref, d => { if (d.exists()) { me = d.data(); refresh(); } });
+  listen(collection(db,"events"), q => { E = rows(q); refresh(); });
+  listen(query(collection(db,"notices"),orderBy("at","desc"),limit(30)), q => { notices = rows(q); refresh(); });
+  listen(doc(db,"settings","app"), d => { cfg = d.data() || {}; refresh(); });
+  listen(doc(db,"volumes",me.id), d => { volume = d.exists() ? d.data() : null; refresh(); });
+  let adminList = false;
+  listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); } refresh(); });
+  tab("home");
+};
+const splash = new Promise(r => setTimeout(r,1500));
+onAuthStateChanged(auth, async u => { await splash; started = true; if (joining) return; if (!u) { const was = me; stop(); if (was || v === "splash") tab("welcome"); return; } if (me && myUid === u.uid) return; try { await enter(u); } catch (e) { stop(); tab("welcome"); pop(why(e)); } });
+setTimeout(() => { if (!started && v === "splash") pop("Connecting","Please check your internet."); },9000);
+
+// ---------- saving ----------
+const batched = async items => { for (let i = 0; i < items.length; i += 400) { const b = writeBatch(db); items.slice(i,i+400).forEach(([c,id,data]) => b.set(doc(db,c,id),data,{merge:true})); await b.commit(); } };
+const notify = (t,b,to="Everyone") => addDoc(collection(db,"notices"),{t,b,to,at:serverTimestamp()});
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const placeDoc = o => { const b = lsd() || {}; return {g:"lsd",n:"LSD " + o.pl,x:b.x || "",pr:b.pr || [],u:!!b.u,c:b.c || RULES[0],max:b.max ?? 0,pm:"upi",q:"",...o}; };
+const newPass = () => $("p1").value.length < 8 ? "Use at least 8 characters for the password." : $("p1").value !== $("p2").value ? "The two passwords do not match." : "";
+
+const F = {
+async fUp1() { const id = cleanId($("hid").value); if (id.length < 4) return say("Enter your Herbalife ID."); f.id = id; const d = await getDoc(doc(db,"members",id)); found = d.exists() ? d.data() : null; go("up2"); },
+async fUp2() {
+  const m = digits($("mob").value), email = val("eml"), name = found ? found.name : val("nm"), level = found ? found.level : $("lv").value;
+  const bad = !name ? "Enter your full name." : !LEVELS.includes(level) ? "Choose your level." : !okMobile(m) ? "Enter a valid 10-digit mobile number." : !okMail(email) ? "Enter a valid email." : newPass();
+  if (bad) return say(bad);
+  joining = true; let user;
+  try {
+    user = (await createUserWithEmailAndPassword(auth,mailOf(m),$("p1").value)).user;
+    const b = writeBatch(db);
+    b.set(doc(db,"users",user.uid),{id:f.id,name,level,m,email,ok:!!found,lang,at:serverTimestamp()});
+    b.set(doc(db,"claims",f.id),{uid:user.uid});
+    try { await b.commit(); } catch (e) { await deleteUser(user).catch(() => signOut(auth)); if (String(e.code).includes("permission-denied")) return say("This Herbalife ID already has an account."); throw e; }
+    f = {}; await enter(user); pop("Welcome to Fitness Ideas","Your account is ready.");
+  } finally { joining = false; }
+},
+async fIn() { const m = digits($("mob").value); if (!okMobile(m)) return say("Enter a valid 10-digit mobile number."); if (!$("p1").value) return say("Enter your password."); await signInWithEmailAndPassword(auth,mailOf(m),$("p1").value); },
+async fEdit() { const email = val("eml"), name = me.ok ? me.name : val("nm"); if (!name) return say("Enter your full name."); if (!okMail(email)) return say("Enter a valid email."); await updateDoc(doc(db,"users",auth.currentUser.uid),me.ok ? {email} : {email,name}); back(); pop("Profile updated"); },
+async fPass() { const bad = newPass(); if (bad) return say(bad); const u = auth.currentUser; try { await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$("p0").value)); } catch (e) { return say(/credential|password/.test(e.code) ? "Current password is not right." : why(e)); } await updatePassword(u,$("p1").value); back(); pop("Password changed"); },
+async fBmi() { const h = +$("ht").value, w = +$("wt").value; if (!(h >= 100 && h <= 250 && w >= 20 && w <= 350)) return say("Enter your height and weight."); const b = w/(h/100)**2; $("res").innerHTML = `<div class="row" style="display:grid;gap:4px;padding:20px"><small>Your BMI</small><h1>${b.toFixed(1)}</h1><p>${b < 18.5 ? "Below" : b < 25 ? "Within" : "Above"} the general range (18.5 to 24.9)</p></div>`; },
+async fEv(form) {
+  const id = form.dataset.id, old = E.find(e => e.id === id), n = val("en"), d = $("ed").value, t = val("et"), upi = val("ei"), pr = LEVELS.map((l,i) => Math.round(+$("p-"+i).value.replace(/,/g,"")) || 0);
+  if (!n || (id !== "lsd" && (!d || !t))) return say("Enter the name, date and time."); if (pr.some(p => p <= 0)) return say("Enter a price for every level."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID.");
+  const data = {n,d,t,ven:val("ev"),x:val("ex"),upi,q:qr,pr,u:$("eu").checked,c:$("ec").value,max:Math.max(0,Math.floor(+$("emx").value) || 0),pm:id === "lsd" || upi || qr ? "upi" : "team"}, key = old ? id : newId("n");
+  await batched([["events",key,data],...(id === "lsd" ? E.filter(e => e.g).map(e => ["events",e.id,{pr,u:data.u,c:data.c,max:data.max,x:data.x}]) : [])]);
+  if (id !== "lsd") { if (!old || !old.d) await notify("New event: " + n,dt(d) + ", " + t); else if (old.d !== d || old.t !== t) await notify("Date changed: " + n,"Now " + dt(d) + ", " + t); }
+  back(); pop("Event saved",n);
+},
+async fVac() { const n = val("vn"), link = val("vl"), had = vac()?.link; if (!n) return say("Enter a name."); if (link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return say("The link must start with https://"); await batched([["events","vac",{n,link,vac:true}]]); if (link && !had) await notify(n + " registration is open","Tap it on the home page to register."); back(); pop("Vacation saved",n); },
+async fPl(form) { const id = form.dataset.id, old = E.find(e => e.id === id), pl = val("lp"), d = $("ed").value, t = val("et"), upi = val("ei"); if (!pl || !d || !t) return say("Enter the place, date and time."); if (!okUpi(upi)) return say("Enter a valid UPI ID."); const o = {pl,n:"LSD " + pl,d,t,ven:val("ev"),upi,q:qr}; await batched([["events",old ? id : newId("l"),old ? o : placeDoc(o)]]); back(); pop("Place saved",pl); },
+async fFind() {
+  const q = $("fq").value, m = digits(q), id = cleanId(q), find = async (k,x) => { const d = (await getDocs(query(collection(db,"users"),where(k,"==",x)))).docs[0]; return d && {...d.data(),uid:d.id}; };
+  person = (okMobile(m) && await find("m",m)) || (id && await find("id",id)) || null;
+  if (!person && id) { const d = await getDoc(doc(db,"members",id)); if (d.exists()) person = {...d.data(),id}; }
+  if (!person) return say("No member found."); draw();
+},
+async fMsg() { const t = val("mh"), b = val("mb"), to = $("mt").value; if (!t || !b) return say("Enter a title and message."); await notify(t,b,to); back(); pop("Message sent","To: " + to); },
+async fAdm() { const m = digits($("mob").value); if (!okMobile(m)) return say("Enter a valid 10-digit mobile number."); const u = (await getDocs(query(collection(db,"users"),where("m","==",m)))).docs[0]; if (!u) return say("No account uses this number."); if (admins.length > 5) return say("You have already added 5 people."); await setDoc(doc(db,"admins",u.id),{name:u.data().name,m}); draw(); pop("Admin added",u.data().name); },
+async fSet() { const m = digits($("mob").value); if (m && !okMobile(m)) return say("Enter a valid 10-digit mobile number."); await setDoc(doc(db,"settings","app"),{wa:m},{merge:true}); back(); pop("Settings saved"); },
+async fNo() {}
+};
+
+// ---------- lists from Excel, CSV or pasted rows ----------
+const isoDate = x => { if (x instanceof Date) { const d = new Date(+x + 432e5); return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n => String(n).padStart(2,"0")).join("-"); } x = String(x || "").trim(); const m = x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if (m) x = `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; const t = new Date(x); return /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(t) && t.toISOString().slice(0,10) === x ? x : ""; };
+const xlsx = () => window.XLSX ? Promise.resolve() : new Promise((y,n) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = y; s.onerror = n; document.head.append(s); });
+const readRows = async k => { const file = $("x"+k).files[0]; if (!file) return $("t"+k).value.split("\n").map(l => l.split(/[,\t]/)); if (/\.csv$/i.test(file.name)) return (await file.text()).split(/\r?\n/).map(l => l.split(",").map(c => c.replace(/^"|"$/g,""))); await xlsx(); const w = XLSX.read(await file.arrayBuffer(),{cellDates:k === "p"}); return XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1}); };
+const loadList = async k => {
+  let a; try { a = await readRows(k); } catch (e) { console.error(e); return say("This file could not be read. Try saving it as CSV."); }
+  a = a.map(r => Array.from(r,c => c instanceof Date ? c : String(c ?? "").trim())).filter(r => r.some(Boolean)); if (!a.length) return say("No rows found.");
+  const out = []; let bad = 0;
+  if (k === "p") a.forEach((r,i) => { const [pl,d0,t0,ven="",upi=""] = r, d = isoDate(d0), t = t0 instanceof Date ? t0.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : t0; if (!i && !d && /place/i.test(pl)) return; if (!pl || !d || d < today() || !t || !okUpi(upi)) return bad++; out.push(["events",newId("l"+i),placeDoc({pl,d,t,ven,upi})]); });
+  else {
+    let c = [0,1,2]; const h = a[0].map(norm), at = q => h.findIndex(x => q.test(x)), hd = at(/^id|id$/);
+    if (hd >= 0 && !/\d/.test(a[0][hd])) { c = k === "m" ? [hd,at(/name/),at(/level|team/)] : [hd,at(/vol|point/),at(/need|target/)]; a.shift(); if (c[1] < 0 || (k === "m" && c[2] < 0)) return say("Some columns are missing."); }
+    for (const r of a) { const id = cleanId(r[c[0]] || ""), x = r[c[1]], y = r[c[2]];
+      if (k === "m") { const l = LEVELS.find(l => norm(l) === norm(y || "")); id && x && l ? out.push(["members",id,{name:x,level:l}]) : bad++; }
+      else { const n = z => +String(z || "").replace(/,/g,""), v1 = n(x), need = n(y) || 4000; id && x && v1 >= 0 ? out.push(["volumes",id,{v:v1,n:need}]) : bad++; } }
+  }
+  if (!out.length) return say("No row could be used. Please check the columns.");
+  await batched(out); draw(); pop(`${num(out.length)} saved`, bad ? `${num(bad)} rows skipped. Check their ID, level, date or UPI ID.` : "All rows are in.");
+};
+const DO = {
+  load: loadList,
+  starter: () => batched(STARTER.map(({id,...e}) => ["events",id,e.vac ? e : {d:"",t:"",ven:"",x:"",upi:"",q:"",pr:[],c:RULES[0],pm:"team",...e}])),
+  async del(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to remove"; return; } await deleteDoc(doc(db,"events",id)); back(); pop("Removed"); },
+  async rmadmin(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again"; return; } await deleteDoc(doc(db,"admins",id)); },
+  async level() { const level = $("pl").value, p = person; await batched([["members",p.id,{name:p.name,level}],...(p.uid ? [["users",p.uid,{level,ok:true}]] : [])]); person = {...p,level}; draw(); pop("Level saved",p.name); }
+};
+
+// ---------- events ----------
+const busy = async (b,fn) => { if (b?.disabled) return; if (b) b.disabled = true; try { await fn(); } catch (e) { say(why(e)); } finally { if (b) b.disabled = false; } };
+$("app").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.go) go(d.go); else if (d.tab) tab(d.tab); else if ("back" in d) back();
+  else if (d.eye) { const i = $(d.eye), h = i.type === "password"; i.type = h ? "text" : "password"; b.textContent = h ? "Hide" : "Show"; tl(b); }
+  else if (d.act === "lang") { lang = lang === "en" ? "bn" : "en"; store("lang",lang); draw(true); if (me) updateDoc(doc(db,"users",auth.currentUser.uid),{lang}).catch(console.error); }
+  else if (d.act === "out") busy(b, () => signOut(auth));
+  else if (d.do) busy(b, () => DO[d.do](d.x,b));
+});
+$("app").addEventListener("submit", ev => { ev.preventDefault(); const form = ev.target, id = form.getAttribute("id"); if (F[id]) busy(form.querySelector("button.btn:not([type=button])"), () => F[id](form)); });
+$("app").addEventListener("input", ev => { const t = ev.target; if (t.id === "ls") { const q = t.value.trim().toLowerCase(); let n = 0; document.querySelectorAll("#ll .ev").forEach(b => { const y = b.dataset.s.includes(q); b.hidden = !y; n += y; }); $("ln").hidden = !!n; } else if ($("err")?.textContent) say(""); });
+$("app").addEventListener("change", ev => { const t = ev.target; if (t.id !== "eq" || !t.files[0]) return; const im = new Image, u = URL.createObjectURL(t.files[0]); im.onload = () => { const k = Math.min(1,700/Math.max(im.width,im.height)), c = document.createElement("canvas"); c.width = im.width*k; c.height = im.height*k; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); qr = c.toDataURL("image/jpeg",.88); URL.revokeObjectURL(u); $("qrs").innerHTML = `<img class="uqr" src="${qr}" alt="Chosen QR code">`; }; im.onerror = () => say("This image could not be opened."); im.src = u; });
+draw();
+</script>
+</body></html>
