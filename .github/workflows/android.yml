@@ -1,0 +1,103 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'firestore*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The same test key every time, so a new test APK installs over the old one
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fitness-ideas-test-key-v1
+      - name: Make the test key if it is missing
+        run: |
+          mkdir -p ~/.android
+          test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Create the Android project
+        run: |
+          mkdir -p build/www
+          cp index.html manifest.webmanifest *.png build/www/
+          cd build
+          cat > package.json <<'JSON'
+          { "name": "fitness-ideas", "version": "1.0.0", "private": true }
+          JSON
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.fitnessideas.app",
+            "appName": "Fitness Ideas",
+            "webDir": "www",
+            "backgroundColor": "#000000",
+            "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" } }
+          }
+          JSON
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8 sharp
+          npx cap add android
+
+      - name: Put in the app icon, opening screen and version
+        working-directory: build
+        run: |
+          cat > icons.cjs <<'JS'
+          const sharp = require('sharp'), fs = require('fs'), path = require('path');
+          const res = 'android/app/src/main/res', icon = 'www/icon-512.png', logo = 'www/logo.png', black = { r: 0, g: 0, b: 0, alpha: 1 };
+          const onBlack = async (w, h, size) => sharp({ create: { width: w, height: h, channels: 4, background: black } })
+            .composite([{ input: await sharp(logo).resize(size, size, { fit: 'contain', background: black }).toBuffer() }]).png().toBuffer();
+          (async () => {
+            const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+            for (const [name, s] of Object.entries(sizes)) {
+              const dir = path.join(res, 'mipmap-' + name), round = Buffer.from(`<svg width="${s}" height="${s}"><circle cx="${s / 2}" cy="${s / 2}" r="${s / 2}"/></svg>`);
+              fs.mkdirSync(dir, { recursive: true });
+              await sharp(icon).resize(s, s).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp(await sharp(icon).resize(s, s).ensureAlpha().png().toBuffer()).composite([{ input: round, blend: 'dest-in' }]).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              const f = Math.round(s * 2.25);
+              fs.writeFileSync(path.join(dir, 'ic_launcher_foreground.png'), await onBlack(f, f, Math.round(f * 0.52)));
+            }
+            fs.writeFileSync(path.join(res, 'values/ic_launcher_background.xml'), '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#000000</color>\n</resources>\n');
+            for (const d of fs.readdirSync(res).filter(d => d.startsWith('drawable'))) {
+              const p = path.join(res, d, 'splash.png');
+              if (!fs.existsSync(p)) continue;
+              const m = await sharp(p).metadata();
+              fs.writeFileSync(p, await onBlack(m.width, m.height, Math.round(Math.min(m.width, m.height) * 0.45)));
+            }
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          node icons.cjs
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]+\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          npx cap sync android
+
+      - name: Build the test APK
+        working-directory: build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/fitness-ideas.apk"
+
+      - name: Put the APK on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test --yes --cleanup-tag || true
+          gh release create test fitness-ideas.apk --target "$GITHUB_SHA" --title "Test app 1.0.${{ github.run_number }}" --notes "For testing on our own phones only."
