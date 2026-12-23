@@ -6,12 +6,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fitness Ideas">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#0b0b0a;--ivory:#f4f4e6;--card:#ffffff;--line:#dcdeca;--mute:#5f6055;--gold:#e6e8d2;--ok:#1f6b45;--bad:#a33a22}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:#c9cbb6;color:var(--ink);font:500 16px/1.45 Outfit,'Hind Siliguri',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body{background:#c9cbb6;color:var(--ink);font:500 16px/1.45 Outfit,'Hind Siliguri',Hind,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.01em;line-height:1.1;font-weight:600}h2{font-size:20px;line-height:1.25;font-weight:600}h3{font-size:17px;font-weight:600;line-height:1.25}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
 input,select{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;user-select:text;-webkit-user-select:text}
@@ -59,12 +59,12 @@ a.po,a.row,a.btn{text-decoration:none;color:inherit}a.po{color:var(--ivory);bord
 .bar.l{background:var(--line)}.bar.l i{background:var(--ink)}
 .pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--gold);color:var(--ink)}.pill.ok{background:var(--ok);color:#fff}.pill.bad{background:var(--bad);color:#fff}
 dl{margin:0;display:grid;gap:10px}dl div{display:flex;justify-content:space-between;gap:16px}dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
-nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav[hidden]{display:none}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}nav[hidden]{display:none}
 nav button{flex:1;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--mute);border-radius:14px}nav svg{width:24px;height:24px}nav [aria-current]{color:var(--ink);font-weight:600}nav [aria-current] svg{fill:var(--gold)}
 #shade{position:absolute;inset:0;background:#000000a8;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}#shade.on{opacity:1;pointer-events:auto}
-#sheet{position:absolute;inset:auto 0 0;background:var(--ivory);border-radius:28px 28px 0 0;padding:12px 16px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(105%);visibility:hidden;transition:transform .28s ease-out,visibility .28s;z-index:6;display:grid;gap:14px;max-height:92%;overflow-y:auto}#sheet.on{transform:none;visibility:visible}#sheet::before{content:"";width:44px;height:5px;border-radius:5px;background:#bfc2aa;margin:auto}
+#sheet{position:absolute;inset:auto 0 0;background:var(--ivory);border-radius:28px 28px 0 0;padding:12px 16px calc(22px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));transform:translateY(105%);visibility:hidden;transition:transform .28s ease-out,visibility .28s;z-index:6;display:grid;gap:14px;max-height:92%;overflow-y:auto}#sheet.on{transform:none;visibility:visible}#sheet::before{content:"";width:44px;height:5px;border-radius:5px;background:#bfc2aa;margin:auto}
 .up[aria-pressed=true]{border:2px solid var(--ink)}.up[aria-pressed=true]::after{content:"Selected";font-size:13px;font-weight:600}
-#push{position:absolute;top:10px;left:10px;right:10px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 10px 34px #00000055;transform:translateY(-140%);visibility:hidden;transition:transform .3s,visibility .3s;z-index:8;display:flex;gap:12px;align-items:center}#push.on{transform:none;visibility:visible}
+#push{position:absolute;top:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));left:10px;right:10px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 10px 34px #00000055;transform:translateY(-140%);visibility:hidden;transition:transform .3s,visibility .3s;z-index:8;display:flex;gap:12px;align-items:center}#push.on{transform:none;visibility:visible}
 .spin{width:56px;height:56px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--ink);animation:sp .8s linear infinite;margin:18px auto}@keyframes sp{to{transform:rotate(1turn)}}
 .tk{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 12px 30px #00000026}.tk .b{padding:18px;display:grid;gap:14px}.tk hr{border:0;border-top:2px dashed var(--line);margin:0;position:relative;overflow:visible}.qr{width:min(200px,60%);margin:auto;display:block}
 .c{text-align:center}
@@ -78,7 +78,11 @@ input[type=file]{height:auto;padding:12px;font-size:14px}
 .pill.w{background:#f3dfa2}.uqr{width:170px;height:170px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;margin:auto;display:grid;place-items:center;padding:8px;text-align:center}
 .row.dark{background:var(--ink)}
 
-#app{padding-top:env(safe-area-inset-top,0px);background:#000}#view{background:var(--ivory)}
+#app{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:#000}#view{background:var(--ivory)}
+.po,.car .po{min-height:0;gap:6px;padding:16px 18px}.po b,.car .po b{font-size:25px;line-height:1.12}.po i{margin-top:6px;font-size:14px;padding:4px 12px}.big .po{min-height:0;padding:18px;gap:6px}.big .po b{font-size:32px;line-height:1.08}.big .po em{font-size:14px}.big .po i{font-size:15px;padding:6px 14px}
+.po .when{font-size:15px;font-weight:500}.po.off{background:#d9dacd;color:#5c5d53}.po.off em{color:#5c5d53}.po.off i{background:#c6c7b9;color:#46473f}
+.ev.off{background:#e9eadd;color:#5c5d53}.ev.off .dy{background:#c6c7b9;color:#46473f}
+.lp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lp button{min-height:50px;border:1.5px solid #6b6c62;border-radius:16px;text-align:center;font-weight:600}.lp [aria-pressed=true]{background:var(--ivory);color:#000;border-color:var(--ivory)}.pad .lp [aria-pressed=true]{background:#000;color:var(--ivory);border-color:#000}
 button:disabled{opacity:.55}form.pad[hidden]{display:none}
 </style></head><body>
 <div id="app"><main id="view"></main><nav id="tabs" aria-label="Main" hidden></nav><div id="push" role="status"></div></div>
@@ -122,19 +126,25 @@ const PATHS = {home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",cal:"M4 5h16v16H4zM4 10h16M8
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 
 // ---------- state ----------
-let v = "splash", hist = [], f = {}, lang = store("lang") || "en";
+let v = "splash", hist = [], f = {}, lang = ["en","bn","hi"].includes(store("lang")) ? store("lang") : "en";
 let myUid = "", me = null, admin = false, joining = false, found = null, qr = "", subs = [], started = false;
 let E = [], notices = [], volume = null, cfg = {}, admins = [], counts = null, person = null;
 const AUTH = ["splash","welcome","up1","up2","signin","forgot"];
-const main = () => E.filter(e => !e.vac && !e.g && (!e.d || e.d >= today())).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1);
+// Your programs always show, in grey, even before an admin has filled them in
+const isProgram = id => STARTER.some(p => p.id === id);
+const withPrograms = a => [...a, ...STARTER.filter(p => !a.some(e => e.id === p.id)).map(p => ({d:"",t:"",ven:"",x:"",upi:"",q:"",pr:[],c:RULES[0],pm:"team",...p}))];
+// An event is on when its date is set and not over. LSD needs a place, the vacation needs its link.
+const isOn = e => e.vac ? !!e.link : e.id === "lsd" ? places().length > 0 : !!e.d && e.d >= today();
+const main = () => E.filter(e => !e.vac && !e.g).sort((a,b) => isOn(b) - isOn(a) || (a.d||"9").localeCompare(b.d||"9") || a.n.localeCompare(b.n));
 const vac = () => E.find(e => e.vac), lsd = () => E.find(e => e.id === "lsd");
 const places = () => E.filter(e => e.g && e.d >= today()).sort((a,b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 const myNotices = () => notices.filter(n => n.to === "Everyone" || n.to === me?.level || (n.to === "GET Team and above" && LEVELS.indexOf(me?.level) >= 4));
 
 // ---------- pieces ----------
 const logo = '<img src="logo.png" alt="Fitness Ideas logo" width="372" height="362">';
-const langBtn = () => `<button type="button" class="lang" data-act="lang">${lang === "en" ? "বাংলা" : "English"}</button>`;
-const top = (t,b=1) => `<header class="top dark">${b ? `<button class="ic" data-back aria-label="Back">${ic("back")}</button>` : ""}<h2>${t}</h2>${b ? "" : langBtn()}</header>`;
+const LANGS = [["en","English"],["bn","বাংলা"],["hi","हिन्दी"]];
+const langPick = () => `<div class="lp" role="group" aria-label="Language">${LANGS.map(([k,t]) => `<button type="button" data-lang="${k}" lang="${k}" aria-pressed="${k === lang}">${t}</button>`).join("")}</div>`;
+const top = (t,b=1) => `<header class="top dark">${b ? `<button class="ic" data-back aria-label="Back">${ic("back")}</button>` : ""}<h2>${t}</h2></header>`;
 const row = (i,h,m,go,r="") => `<button class="row" data-go="${go}"><span class="ic dark">${ic(i)}</span><div><h3>${h}</h3><small>${m}</small></div>${r}</button>`;
 const li = (t,d,a,x="") => `<button class="li" ${a}><div><h3>${t}</h3><small>${d}</small></div>${x}${ic("back")}</button>`;
 const fld = (l,k,value="",a="") => `<label><span>${l}</span><input id="${k}" value="${esc(value)}" ${a}></label>`;
@@ -144,11 +154,11 @@ const err = '<div id="err" role="alert"></div>', TEL = 'type="tel" inputmode="nu
 const authPage = (t,p,id,b) => `<div class="auth"><div class="hd"><button class="ic" data-back aria-label="Back">${ic("back")}</button>${logo}<h1>${t}</h1><p>${p}</p></div><form id="${id}" novalidate>${b}</form></div>`;
 const card = (l,go="") => `<div class="row"><div><h3>${l}</h3>${go ? `<small>${go}</small>` : ""}</div></div>`;
 const ext = e => `href="${esc(e.link)}" target="_blank" rel="noopener"`;
-const face = (e,k="") => `${k ? `<em>${k}</em>` : ""}<b>${esc(e.n)}</b><i>${e.vac ? (e.link ? "Register now" : "Registration opens soon") : e.id === "lsd" ? places().length + " places to choose from" : dt(e.d) + (e.t ? ", " + esc(e.t) : "")}</i>`;
-const poster = (e,k) => e.vac && e.link ? `<a class="po" ${ext(e)}>${face(e,k)}</a>` : `<button class="po" data-go="e:${esc(e.id)}">${face(e,k)}</button>`;
-const line = (id,h,m,a,b,find="") => `<button class="ev" data-go="e:${esc(id)}" data-s="${esc(find)}"><span class="dy"><b>${a}</b><span>${b}</span></span><div><h3>${esc(h)}</h3><small>${m}</small></div></button>`;
-const one = e => line(e.id, e.pl || e.n, e.d ? `${dt(e.d,{weekday:"long"})}, ${esc(e.t)}${e.ven ? "<br>" + esc(e.ven) : ""}` : "Date to be announced", e.d ? new Date(e.d+"T00:00").getDate() : "–", e.d ? dt(e.d,{month:"short"}) : "Soon", (e.pl + " " + e.ven).toLowerCase());
-const list = () => main().map(e => e.id === "lsd" ? line("lsd", e.n, "Choose the place you want", places().length, "places") : one(e)).join("") || card("No events yet","New events will show here.");
+const face = (e,k="") => { const on = isOn(e); return `${k ? `<em>${k}</em>` : ""}<b>${esc(e.n)}</b>${on && !e.vac ? `<span class="when">${e.id === "lsd" ? places().length + (places().length === 1 ? " place" : " places") + " to choose from" : dt(e.d) + (e.t ? ", " + esc(e.t) : "")}</span>` : ""}<i>${e.vac ? (on ? "Register now" : "Registration opens soon") : on ? "Tickets open" : "Coming soon"}</i>`; };
+const poster = (e,k) => e.vac && e.link ? `<a class="po" ${ext(e)}>${face(e,k)}</a>` : `<button class="po${isOn(e) ? "" : " off"}" data-go="e:${esc(e.id)}">${face(e,k)}</button>`;
+const line = (id,h,m,a,b,find="",on=true) => `<button class="ev${on ? "" : " off"}" data-go="e:${esc(id)}" data-s="${esc(find)}"><span class="dy"><b>${a}</b><span>${b}</span></span><div><h3>${esc(h)}</h3><small>${m}</small></div></button>`;
+const one = e => { const on = isOn(e) || !!(e.g && e.d >= today()); return line(e.id, e.pl || e.n, on ? `${dt(e.d,{weekday:"long"})}, ${esc(e.t)}${e.ven ? "<br>" + esc(e.ven) : ""}` : "Coming soon", on ? new Date(e.d+"T00:00").getDate() : "–", on ? dt(e.d,{month:"short"}) : "Soon", (e.pl + " " + e.ven).toLowerCase(), on); };
+const list = () => main().map(e => e.id === "lsd" ? line("lsd", e.n, "Choose the place you want", places().length, places().length === 1 ? "place" : "places", "", isOn(e)) : one(e)).join("") || card("No events yet","New events will show here.");
 const bigVac = () => vac() ? `<div class="big">${poster(vac(),"Vacation")}</div>` : "";
 const who = () => `<div class="who"><b>${esc(me.name[0])}</b><div><h3 style="font-size:21px">${esc(me.name)}</h3><span class="pill">${esc(me.level)}</span><small>${esc(me.id)} · ${esc(me.m)}</small></div></div>`;
 const file = (l,k,a) => `<label><span>${l}</span><input id="${k}" type="file" accept="${a}"></label>`, XL = ".xlsx,.xls,.csv";
@@ -158,7 +168,7 @@ const qrBox = () => `<div id="qrs">${qr ? `<img class="uqr" src="${esc(qr)}" alt
 // ---------- screens ----------
 const V = {
 splash: () => `<div class="wel spl"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div></div>`,
-welcome: () => `<div class="wel"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div><div class="a"><button class="btn g" data-go="up1">Create account</button><button class="btn o" data-go="signin">Sign in</button><button class="lnk" data-act="lang">${lang === "en" ? "বাংলা" : "English"}</button></div></div>`,
+welcome: () => `<div class="wel"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div><div class="a"><p class="c">Choose your language</p>${langPick()}<button class="btn g" data-go="up1">Create account</button><button class="btn o" data-go="signin">Sign in</button></div></div>`,
 up1: () => authPage("Create account","Start with your Herbalife ID","fUp1", fld("Herbalife ID","hid",f.id,'autocomplete="off" autocapitalize="characters"') + err + '<button class="btn">Continue</button><button type="button" class="lnk" data-go="signin">I already have an account</button>'),
 up2: () => authPage(found ? "We found you" : "Your details", found ? "Check your name and level" : "This ID is not on our list yet", "fUp2",
   (found ? `<div class="fnd"><small>${esc(f.id)}</small><h2>${esc(found.name)}</h2><span class="pill">${esc(found.level)}</span></div>` : fld("Full name","nm","",'autocomplete="name"') + pick("Level","lv",["Choose your level",...LEVELS])) +
@@ -166,19 +176,19 @@ up2: () => authPage(found ? "We found you" : "Your details", found ? "Check your
 signin: () => authPage("Sign in","Welcome back to Fitness Ideas","fIn", fld("Mobile number","mob","",TEL) + pw("Password","p1","current-password") + err + '<button class="btn">Sign in</button><button type="button" class="lnk" data-go="forgot">Forgot password?</button>'),
 forgot: () => authPage("Forgot password","Sign in with OTP is coming soon","fNo", '<p>Please contact your organizer for now.</p><button type="button" class="btn" data-back>Go back</button>'),
 home: () => `<header class="top dark"><span class="mark" aria-hidden="true"></span><div style="flex:1"><small style="display:block;font-size:13px">Welcome back</small><span style="display:block;font-size:15px;font-weight:600">${esc(me.name)}</span></div><button class="ic" data-go="notes" aria-label="Notifications">${ic("bell")}${myNotices()[0] && myNotices()[0].id !== store("seen") ? '<i class="dot"></i>' : ""}</button></header>
-<div class="pad">${bigVac()}${main().length ? `<h2>Next events</h2><div class="car">${main().map(e => poster(e)).join("")}</div>` : ""}
-${volume ? `<button class="row dark" data-go="volume" style="display:block;border:0"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><h3>Requalify</h3><span>${num(Math.max(0,volume.n-volume.v))} points to go</span></div><div class="bar"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div></button>` : ""}
-<h2>All events</h2>${list()}</div>`,
+<div class="pad">${bigVac()}${volume ? `<button class="row dark" data-go="volume" style="display:block;border:0"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><h3>Requalify</h3><span>${num(Math.max(0,volume.n-volume.v))} points to go</span></div><div class="bar"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div></button>` : ""}
+<h2>Events</h2>${main().map(e => poster(e)).join("") || list()}</div>`,
 events: () => top("Events",0) + `<div class="pad">${bigVac()}${list()}</div>`,
 tickets: () => top("My tickets",0) + `<div class="pad"><div class="c" style="padding:48px 12px;display:grid;gap:14px"><h2>No tickets yet</h2><p class="m">Ticket booking opens soon.</p><button class="btn" data-tab="events">Browse events</button></div></div>`,
-me: () => `<header class="top dark"><h2>Profile</h2><span class="chip"><b>${esc(me.name[0])}</b><span>${esc(me.name.split(" ")[0])}</span></span>${langBtn()}</header><div class="pad">
+me: () => `<header class="top dark"><h2>Profile</h2><span class="chip"><b>${esc(me.name[0])}</b><span>${esc(me.name.split(" ")[0])}</span></span></header><div class="pad">
 <section class="sec" style="padding-bottom:18px">${who()}<button class="btn o" data-go="edit">Edit Profile</button></section>
 <section class="sec"><h2>Wellness Tools</h2><p>Track and manage your physical wellness metrics.</p>${li("BMI Calculator","Calculate and monitor your BMI.",'data-go="bmi"')}</section>
-<section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-act="lang"',`<span class="pill">${lang === "en" ? "English" : "বাংলা"}</span>`)}</section>
+<section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-go="lang"',`<span class="pill">${LANGS.find(l => l[0] === lang)[1]}</span>`)}</section>
 <section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}</section>
 <section class="sec"><h2>Help & Support</h2><p>Contact the organizer.</p>${li("Talk To Us","Message the organizer on WhatsApp.",'data-go="talk"')}${li("Know My Coach","Your coach name and club code.",'data-go="coach"')}</section>
 ${admin ? `<section class="sec"><h2>Admin</h2><p>Only admins see this.</p>${li("Admin Panel","Events, members and messages.",'data-go="admin"')}</section>` : ""}
 <button class="btn" data-act="out">Sign out</button></div>`,
+lang: () => top("Switch Language") + `<div class="pad"><p>Choose your language</p>${langPick()}</div>`,
 edit: () => top("Edit Profile") + `<form class="pad" id="fEdit" novalidate><div class="fnd"><small>${esc(me.id)}</small><h2>${esc(me.name)}</h2><span class="pill">${esc(me.level)}</span><small>${esc(me.m)}</small></div>${me.ok ? "" : fld("Full name","nm",me.name)}${fld("Email (optional)","eml",me.email,'type="email"')}<small>To change your level or mobile number, ask the organizer.</small>${err}<button class="btn">Save changes</button></form>`,
 pass: () => top("Change Password") + `<form class="pad" id="fPass" novalidate>${pw("Current password","p0","current-password")}${pw("New password","p1")}${pw("Confirm password","p2")}${err}<button class="btn">Update password</button></form>`,
 bmi: () => top("BMI Calculator") + `<form class="pad" id="fBmi" novalidate><div class="two">${fld("Height (cm)","ht","",'inputmode="decimal"')}${fld("Weight (kg)","wt","",'inputmode="decimal"')}</div>${err}<button class="btn">Calculate</button><div id="res"></div><small>General ranges for adults, not a diagnosis.</small></form>`,
@@ -189,14 +199,14 @@ volume: () => top("Requalify") + `<div class="pad"><div class="row" style="displ
 lsd: () => top("Lifestyle Day (LSD)") + `<div class="pad"><label><span>Search a place</span><input id="ls" type="search" autocomplete="off"></label><div id="ll" class="gs">${places().map(one).join("") || '<p class="m">New places will be added soon.</p>'}</div><p class="m" id="ln" hidden>No place found with this name.</p></div>`,
 e: id => { if (id === "lsd") return V.lsd(); const e = E.find(x => x.id === id); if (!e) return top("Event") + `<div class="pad">${card("This event is no longer available")}</div>`;
   if (e.vac) return top("Vacation") + `<div class="po">${face(e)}</div><div class="pad">${card("Registration opens soon","We will tell you here when it opens.")}</div>`;
-  return top("Event") + `<div class="po">${face(e)}</div><div class="pad"><dl><div><dt>Date</dt><dd>${dt(e.d)}</dd></div><div><dt>Time</dt><dd>${esc(e.t || "To be announced")}</dd></div><div><dt>Venue</dt><dd>${esc(e.ven || "To be announced")}</dd></div><div><dt>Tickets per person</dt><dd>${e.max || "No limit"}</dd></div><div><dt>If you cannot come</dt><dd>${esc(e.c)}</dd></div></dl>${e.x ? `<p>${esc(e.x)}</p>` : ""}${card("Ticket booking opens soon")}</div>`; },
+  return top("Event") + `<div class="po${isOn(e) || e.g ? "" : " off"}">${e.g ? `<b>${esc(e.n)}</b><i>${dt(e.d)}, ${esc(e.t)}</i>` : face(e)}</div><div class="pad"><dl><div><dt>Date</dt><dd>${dt(e.g || isOn(e) ? e.d : "")}</dd></div><div><dt>Time</dt><dd>${esc(e.t || "To be announced")}</dd></div><div><dt>Venue</dt><dd>${esc(e.ven || "To be announced")}</dd></div><div><dt>Tickets per person</dt><dd>${e.max || "No limit"}</dd></div><div><dt>If you cannot come</dt><dd>${esc(e.c)}</dd></div></dl>${e.x ? `<p>${esc(e.x)}</p>` : ""}${e.g || isOn(e) ? card("Ticket booking opens soon") : card("Coming soon","We will tell you here when the date is fixed.")}</div>`; },
 
 admin: () => top("Admin Panel") + `<div class="pad"><div class="st"><div><b>${counts ? num(counts[0]) : "…"}</b><small>IDs on list</small></div><div><b>${counts ? num(counts[1]) : "…"}</b><small>Accounts opened</small></div></div><section class="sec">${li("Events","Dates, prices by level and rules.",'data-go="aev"')}${li("Members","Find a member and correct the level.",'data-go="amb"')}${li("Upload lists","Member list and volume from Excel.",'data-go="aup"')}${li("Messages","Send a notice inside the app.",'data-go="ams"')}${li("Admin team","You and up to 5 people.",'data-go="atm"')}${li("Settings","WhatsApp number for Talk To Us.",'data-go="aset"')}</section></div>`,
-aev: () => top("Events") + `<div class="pad">${E.length ? "" : '<div class="row"><div><h3>Start with your programs</h3><small>Adds your 5 programs and Sundarban Escape. You then fill in dates and prices.</small></div></div><button class="btn" data-do="starter">Add my programs</button>'}<button class="btn${E.length ? "" : " o"}" data-go="ae:new">Add event</button>${vac() ? row("sun",esc(vac().n),vac().link ? "Registration link added" : "Add the registration link","avc") : ""}${lsd() ? row("cal","LSD places",places().length + " places, each with its own payment","alsd") : ""}${E.filter(e => !e.vac && !e.g).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1).map(e => row("cal",esc(e.n),e.id === "lsd" ? "Prices and rules for every place" : dt(e.d),"ae:" + e.id)).join("")}</div>`,
+aev: () => top("Events") + `<div class="pad"><button class="btn" data-go="ae:new">Add event</button>${vac() ? row("sun",esc(vac().n),vac().link ? "Registration link added" : "Add the registration link","avc") : ""}${lsd() ? row("cal","LSD places",places().length + " places, each with its own payment","alsd") : ""}${E.filter(e => !e.vac && !e.g).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1).map(e => row("cal",esc(e.n),e.id === "lsd" ? "Prices and rules for every place" : dt(e.d),"ae:" + e.id)).join("")}</div>`,
 ae: id => { const e = E.find(x => x.id === id) || {n:"",d:"",t:"",ven:"",x:"",u:false,c:RULES[0],pm:"team",upi:"",max:2}; qr = e.q || ""; const hide = id === "lsd" ? " hidden" : "";
   return top(id === "new" ? "Add event" : "Edit event") + `<form class="pad" id="fEv" data-id="${esc(id)}" novalidate>${fld("Event name","en",e.n)}<div class="gs"${hide}><div class="two">${fld("Date","ed",e.d,'type="date"')}${fld("Time","et",e.t,'placeholder="10:00 AM"')}</div>${fld("Venue","ev",e.ven)}</div><label><span>About the event</span><textarea id="ex">${esc(e.x)}</textarea></label>${fld("Tickets per person (0 means no limit)","emx",e.max ?? 2,'inputmode="numeric"')}
 <label class="sw"><span>UMS needed (GET Team and above)</span><input id="eu" type="checkbox"${e.u ? " checked" : ""}></label>${pick("If someone cannot come","ec",RULES,e.c)}
-<div class="gs"${hide}><h2>Payment</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}</div>${priceGrid(e)}${err}<button class="btn">Save event</button>${id === "new" || id === "lsd" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this event</button>`}</form>`; },
+<div class="gs"${hide}><h2>Payment</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}</div>${priceGrid(e)}${err}<button class="btn">Save event</button>${id === "new" || isProgram(id) ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this event</button>`}</form>`; },
 avc: () => top("Vacation") + `<form class="pad" id="fVac" novalidate>${fld("Name","vn",vac()?.n)}${fld("Registration link","vl",vac()?.link,'type="url" inputmode="url" autocapitalize="off" placeholder="https://"')}<small>When a member taps the vacation, this link opens directly.</small>${err}<button class="btn">Save vacation</button></form>`,
 alsd: () => top("LSD places") + `<div class="pad"><button class="btn" data-go="apl:new">Add place</button>${places().map(e => row("cal",esc(e.pl),dt(e.d) + ", " + esc(e.upi),"apl:" + e.id)).join("")}<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Add many places</h2><small>Columns: Place, Date (DD/MM/YYYY), Time, Venue, UPI ID</small>${file("Excel or CSV file","xp",XL)}<label><span>Or paste rows</span><textarea id="tp" placeholder="Contai, 26/01/2027, 9:00 AM, Town Hall, name@bank"></textarea></label>${err}<button class="btn" data-do="load" data-x="p">Add places</button></section></div>`,
 apl: id => { const e = E.find(x => x.id === id) || {t:"9:00 AM"}; qr = e.q || ""; return top(id === "new" ? "Add place" : "Edit place") + `<form class="pad" id="fPl" data-id="${esc(id)}" novalidate>${fld("Place","lp",e.pl)}<div class="two">${fld("Date","ed",e.d,'type="date"')}${fld("Time","et",e.t)}</div>${fld("Venue","ev",e.ven)}<h2>Payment for this place</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}${err}<button class="btn">Save place</button>${id === "new" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this place</button>`}</form>`; },
@@ -208,23 +218,134 @@ aset: () => top("Settings") + `<form class="pad" id="fSet" novalidate>${fld("Wha
 };
 
 // ---------- language ----------
-const BN = {'Create account':'অ্যাকাউন্ট খুলুন','Sign in':'সাইন ইন','Events, tickets and your progress':'ইভেন্ট, টিকিট আর আপনার অগ্রগতি','Start with your Herbalife ID':'আগে আপনার Herbalife ID দিন','Continue':'এগিয়ে যান','I already have an account':'আমার অ্যাকাউন্ট আছে','We found you':'আপনাকে পেয়েছি','Your details':'আপনার তথ্য','Check your name and level':'নাম আর লেভেল মিলিয়ে নিন','This ID is not on our list yet':'এই ID এখনও তালিকায় নেই','Full name':'পুরো নাম','Level':'লেভেল','Choose your level':'লেভেল বাছুন','Mobile number':'মোবাইল নম্বর','Email (optional)':'ইমেল (না দিলেও চলবে)','Admin':'অ্যাডমিন','Admin Panel':'অ্যাডমিন প্যানেল','Tickets per person':'একজন কটা টিকিট','No limit':'যত ইচ্ছা','Buy more tickets':'আরও টিকিট কাটুন','Download PDF':'PDF ডাউনলোড','Paid':'দেওয়া হয়েছে','Payment':'পেমেন্ট','Booked on':'কাটার সময়','Booked by':'যিনি কেটেছেন','Total':'মোট','If you cannot come':'আসতে না পারলে','Spouse full name':'স্বামী/স্ত্রীর পুরো নাম','Checking payment':'পেমেন্ট যাচাই চলছে','Register now':'রেজিস্ট্রেশন করুন','Registration opens soon':'রেজিস্ট্রেশন শীঘ্রই শুরু','Tap to register':'চাপলেই রেজিস্ট্রেশন','Choose the place you want':'পছন্দের জায়গা বাছুন','places':'জায়গা','Search a place':'জায়গা খুঁজুন','Place':'জায়গার নাম','Overdue':'সময় পেরিয়েছে','Not needed for your level':'আপনার লেভেলে লাগবে না','Password':'পাসওয়ার্ড','Create password':'পাসওয়ার্ড তৈরি করুন','Confirm password':'আবার পাসওয়ার্ড দিন','Show':'দেখুন','Hide':'লুকান','Welcome back to Fitness Ideas':'Fitness Ideas-এ আবার স্বাগত','Forgot password?':'পাসওয়ার্ড ভুলে গেছেন?','Forgot password':'পাসওয়ার্ড ভুলে গেছেন','Use the demo account':'ডেমো অ্যাকাউন্ট দিয়ে দেখুন','We will send an OTP to your mobile':'আপনার মোবাইলে OTP যাবে','Send OTP':'OTP পাঠান','Enter OTP':'OTP দিন','Type the 6-digit code to sign in':'৬ সংখ্যার কোড দিয়ে সাইন ইন করুন','Verify and sign in':'যাচাই করে সাইন ইন','Send again':'আবার পাঠান','Welcome back':'আবার স্বাগত','Home':'হোম','Events':'ইভেন্ট','Tickets':'টিকিট','Profile':'প্রোফাইল','Next event':'পরের ইভেন্ট','Requalify':'রিকোয়ালিফাই','Vacation':'ভ্যাকেশন','You have qualified':'আপনি কোয়ালিফাই করেছেন','Next events':'সামনের ইভেন্ট','All events':'সব ইভেন্ট','Due':'বাকি','Paid':'দেওয়া হয়েছে','Booked':'বুক হয়েছে','Confirmed':'কনফার্ম','Qualified':'কোয়ালিফায়েড','Edit Profile':'প্রোফাইল বদলান','Wellness Tools':'ওয়েলনেস টুলস','Track and manage your physical wellness metrics.':'নিজের শরীরের মাপজোখের হিসাব রাখুন।','BMI Calculator':'BMI ক্যালকুলেটর','Calculate and monitor your BMI.':'আপনার BMI হিসাব করুন।','Account':'অ্যাকাউন্ট','Passwords and app preferences.':'পাসওয়ার্ড আর অ্যাপের সেটিং।','Change Password':'পাসওয়ার্ড বদলান','Update your account password.':'অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।','Switch Language':'ভাষা বদলান','Choose your preferred language.':'পছন্দের ভাষা বাছুন।','Your tickets and recharge.':'আপনার টিকিট আর রিচার্জ।','My Events':'আমার ইভেন্ট','View your tickets and attended events.':'আপনার টিকিট আর ইভেন্ট দেখুন।','Universal Recharge (UMS)':'ইউনিভার্সাল রিচার্জ (UMS)','View the recharge and pay your monthly fee.':'রিচার্জ দেখুন, মাসের ফি দিন।','Help & Support':'সাহায্য','Contact the organizer.':'আয়োজকের সঙ্গে যোগাযোগ করুন।','Talk To Us':'আমাদের সঙ্গে কথা বলুন','Message the organizer on WhatsApp.':'আয়োজককে WhatsApp করুন।','Know My Coach':'আমার কোচ','Your coach name and club code.':'কোচের নাম আর ক্লাব কোড।','Sign out':'সাইন আউট','Save changes':'সেভ করুন','Current password':'এখনকার পাসওয়ার্ড','New password':'নতুন পাসওয়ার্ড','Update password':'পাসওয়ার্ড বদলান','Height (cm)':'উচ্চতা (সেমি)','Weight (kg)':'ওজন (কেজি)','Calculate':'হিসাব করুন','My tickets':'আমার টিকিট','No tickets yet':'এখনও টিকিট নেই','Browse events':'ইভেন্ট দেখুন','Notifications':'নোটিফিকেশন','Date':'তারিখ','Time':'সময়','Venue':'জায়গা','To be announced':'পরে জানানো হবে','Name':'নাম','Amount':'টাকা','Your price':'আপনার দাম','Monthly recharge':'মাসিক রিচার্জ','Pay recharge':'রিচার্জ করুন','Go to recharge':'রিচার্জে যান','Recharge needed first':'আগে রিচার্জ করতে হবে','Check my price and book':'আমার দাম দেখে বুক করুন','View ticket':'টিকিট দেখুন','Book your seat':'সিট বুক করুন','View booking':'বুকিং দেখুন','Event':'ইভেন্ট','Ticket':'টিকিট','Your volume':'আপনার ভলিউম','Needed':'দরকার','Demo payment. No money will move.':'ডেমো পেমেন্ট। কোনো টাকা কাটবে না।','Confirming payment':'পেমেন্ট যাচাই হচ্ছে','Please keep the app open':'অ্যাপ খোলা রাখুন',
-'Enter your Herbalife ID.':'আপনার Herbalife ID দিন।','Enter your full name.':'পুরো নাম দিন।','Choose your level.':'লেভেল বাছুন।','Enter a valid 10-digit mobile number.':'সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।','Enter a valid email.':'সঠিক ইমেল দিন।','Use at least 8 characters for the password.':'পাসওয়ার্ড অন্তত ৮ অক্ষরের দিন।','The two passwords do not match.':'দুটো পাসওয়ার্ড মিলছে না।','Mobile number or password is not right.':'মোবাইল নম্বর বা পাসওয়ার্ড ঠিক নয়।','No account uses this number.':'এই নম্বরে কোনো অ্যাকাউন্ট নেই।','That code is not right.':'কোডটা ঠিক নয়।','Current password is not right.':'এখনকার পাসওয়ার্ড ঠিক নয়।','Enter your height and weight.':'উচ্চতা আর ওজন দিন।','Next events':'সামনের ইভেন্ট','No notifications yet.':'এখনও কোনো নোটিফিকেশন নেই।','Your tickets.':'আপনার টিকিট।','Ticket booking opens soon':'টিকিট কাটা শীঘ্রই শুরু','Ticket booking opens soon.':'টিকিট কাটা শীঘ্রই শুরু হবে।','No events yet':'এখনও ইভেন্ট নেই','New events will show here.':'নতুন ইভেন্ট এখানে দেখাবে।','This mobile number already has an account.':'এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে।','This Herbalife ID already has an account.':'এই Herbalife ID-তে আগেই অ্যাকাউন্ট আছে।','No internet. Please try again.':'ইন্টারনেট নেই। আবার চেষ্টা করুন।','Enter your password.':'পাসওয়ার্ড দিন।','Something went wrong. Please try again.':'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।','Please contact your organizer for now.':'আপাতত আয়োজকের সঙ্গে যোগাযোগ করুন।','Sign in with OTP is coming soon':'OTP দিয়ে সাইন ইন শীঘ্রই আসছে','Go back':'ফিরে যান','Open WhatsApp':'WhatsApp খুলুন','Date to be announced':'তারিখ পরে জানানো হবে','Your account is ready.':'আপনার অ্যাকাউন্ট তৈরি।','Welcome to Fitness Ideas':'Fitness Ideas-এ স্বাগত'};
-const tl = r => { if (lang !== "bn") return; const w = document.createTreeWalker(r,4); let n; while (n = w.nextNode()) { const k = n.data.trim(); if (BN[k]) n.data = n.data.replace(k,BN[k]); } };
+// Each line: English: [Bangla, Hindi]
+const WORDS = {
+  "Create account": ["অ্যাকাউন্ট খুলুন", "अकाउंट बनाएँ"],
+  "Sign in": ["সাইন ইন", "साइन इन"],
+  "Start with your Herbalife ID": ["আগে আপনার Herbalife ID দিন", "पहले अपनी Herbalife ID दें"],
+  "Continue": ["এগিয়ে যান", "आगे बढ़ें"],
+  "I already have an account": ["আমার অ্যাকাউন্ট আছে", "मेरा अकाउंट पहले से है"],
+  "We found you": ["আপনাকে পেয়েছি", "आप मिल गए"],
+  "Your details": ["আপনার তথ্য", "आपकी जानकारी"],
+  "Check your name and level": ["নাম আর লেভেল মিলিয়ে নিন", "अपना नाम और लेवल जाँच लें"],
+  "This ID is not on our list yet": ["এই ID এখনও তালিকায় নেই", "यह ID अभी हमारी सूची में नहीं है"],
+  "Full name": ["পুরো নাম", "पूरा नाम"],
+  "Level": ["লেভেল", "लेवल"],
+  "Choose your level": ["লেভেল বাছুন", "अपना लेवल चुनें"],
+  "Mobile number": ["মোবাইল নম্বর", "मोबाइल नंबर"],
+  "Email (optional)": ["ইমেল (না দিলেও চলবে)", "ईमेल (ज़रूरी नहीं)"],
+  "Tickets per person": ["একজন কটা টিকিট", "एक व्यक्ति के टिकट"],
+  "No limit": ["যত ইচ্ছা", "कोई सीमा नहीं"],
+  "If you cannot come": ["আসতে না পারলে", "अगर आप न आ सकें"],
+  "Register now": ["রেজিস্ট্রেশন করুন", "रजिस्टर करें"],
+  "Registration opens soon": ["রেজিস্ট্রেশন শীঘ্রই শুরু", "रजिस्ट्रेशन जल्द शुरू होगा"],
+  "Choose the place you want": ["পছন্দের জায়গা বাছুন", "अपनी पसंद की जगह चुनें"],
+  "places": ["জায়গা", "जगहें"],
+  "place": ["জায়গা", "जगह"],
+  "Search a place": ["জায়গা খুঁজুন", "जगह खोजें"],
+  "Password": ["পাসওয়ার্ড", "पासवर्ड"],
+  "Create password": ["পাসওয়ার্ড তৈরি করুন", "पासवर्ड बनाएँ"],
+  "Confirm password": ["আবার পাসওয়ার্ড দিন", "पासवर्ड दोबारा दें"],
+  "Show": ["দেখুন", "दिखाएँ"],
+  "Hide": ["লুকান", "छिपाएँ"],
+  "Welcome back to Fitness Ideas": ["Fitness Ideas-এ আবার স্বাগত", "Fitness Ideas में फिर से स्वागत है"],
+  "Forgot password?": ["পাসওয়ার্ড ভুলে গেছেন?", "पासवर्ड भूल गए?"],
+  "Forgot password": ["পাসওয়ার্ড ভুলে গেছেন", "पासवर्ड भूल गए"],
+  "Welcome back": ["আবার স্বাগত", "फिर से स्वागत है"],
+  "Home": ["হোম", "होम"],
+  "Events": ["ইভেন্ট", "इवेंट"],
+  "Tickets": ["টিকিট", "टिकट"],
+  "Profile": ["প্রোফাইল", "प्रोफ़ाइल"],
+  "Requalify": ["রিকোয়ালিফাই", "रीक्वालिफ़ाई"],
+  "Vacation": ["ভ্যাকেশন", "वेकेशन"],
+  "Edit Profile": ["প্রোফাইল বদলান", "प्रोफ़ाइल बदलें"],
+  "Wellness Tools": ["ওয়েলনেস টুলস", "वेलनेस टूल्स"],
+  "Track and manage your physical wellness metrics.": ["নিজের শরীরের মাপজোখের হিসাব রাখুন।", "अपने शरीर की माप का हिसाब रखें।"],
+  "BMI Calculator": ["BMI ক্যালকুলেটর", "BMI कैलकुलेटर"],
+  "Calculate and monitor your BMI.": ["আপনার BMI হিসাব করুন।", "अपना BMI निकालें।"],
+  "Account": ["অ্যাকাউন্ট", "अकाउंट"],
+  "Passwords and app preferences.": ["পাসওয়ার্ড আর অ্যাপের সেটিং।", "पासवर्ड और ऐप की सेटिंग।"],
+  "Change Password": ["পাসওয়ার্ড বদলান", "पासवर्ड बदलें"],
+  "Update your account password.": ["অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।", "अपने अकाउंट का नया पासवर्ड दें।"],
+  "Switch Language": ["ভাষা বদলান", "भाषा बदलें"],
+  "Choose your preferred language.": ["পছন্দের ভাষা বাছুন।", "अपनी पसंद की भाषा चुनें।"],
+  "My Events": ["আমার ইভেন্ট", "मेरे इवेंट"],
+  "View your tickets and attended events.": ["আপনার টিকিট আর ইভেন্ট দেখুন।", "अपने टिकट और इवेंट देखें।"],
+  "Help & Support": ["সাহায্য", "मदद"],
+  "Contact the organizer.": ["আয়োজকের সঙ্গে যোগাযোগ করুন।", "आयोजक से संपर्क करें।"],
+  "Talk To Us": ["আমাদের সঙ্গে কথা বলুন", "हमसे बात करें"],
+  "Message the organizer on WhatsApp.": ["আয়োজককে WhatsApp করুন।", "आयोजक को WhatsApp करें।"],
+  "Know My Coach": ["আমার কোচ", "मेरे कोच"],
+  "Your coach name and club code.": ["কোচের নাম আর ক্লাব কোড।", "कोच का नाम और क्लब कोड।"],
+  "Sign out": ["সাইন আউট", "साइन आउट"],
+  "Save changes": ["সেভ করুন", "सेव करें"],
+  "Current password": ["এখনকার পাসওয়ার্ড", "मौजूदा पासवर्ड"],
+  "New password": ["নতুন পাসওয়ার্ড", "नया पासवर्ड"],
+  "Update password": ["পাসওয়ার্ড বদলান", "पासवर्ड बदलें"],
+  "Height (cm)": ["উচ্চতা (সেমি)", "लंबाई (सेमी)"],
+  "Weight (kg)": ["ওজন (কেজি)", "वज़न (किलो)"],
+  "Calculate": ["হিসাব করুন", "हिसाब करें"],
+  "My tickets": ["আমার টিকিট", "मेरे टिकट"],
+  "No tickets yet": ["এখনও টিকিট নেই", "अभी कोई टिकट नहीं"],
+  "Browse events": ["ইভেন্ট দেখুন", "इवेंट देखें"],
+  "Notifications": ["নোটিফিকেশন", "नोटिफ़िकेशन"],
+  "Date": ["তারিখ", "तारीख"],
+  "Time": ["সময়", "समय"],
+  "Venue": ["জায়গা", "जगह"],
+  "To be announced": ["পরে জানানো হবে", "बाद में बताया जाएगा"],
+  "Event": ["ইভেন্ট", "इवेंट"],
+  "Your volume": ["আপনার ভলিউম", "आपका वॉल्यूम"],
+  "Needed": ["দরকার", "ज़रूरत"],
+  "Enter your Herbalife ID.": ["আপনার Herbalife ID দিন।", "अपनी Herbalife ID दें।"],
+  "Enter your full name.": ["পুরো নাম দিন।", "अपना पूरा नाम दें।"],
+  "Choose your level.": ["লেভেল বাছুন।", "अपना लेवल चुनें।"],
+  "Enter a valid 10-digit mobile number.": ["সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।", "सही 10 अंकों का मोबाइल नंबर दें।"],
+  "Enter a valid email.": ["সঠিক ইমেল দিন।", "सही ईमेल दें।"],
+  "Use at least 8 characters for the password.": ["পাসওয়ার্ড অন্তত ৮ অক্ষরের দিন।", "पासवर्ड कम से कम 8 अक्षरों का रखें।"],
+  "The two passwords do not match.": ["দুটো পাসওয়ার্ড মিলছে না।", "दोनों पासवर्ड एक जैसे नहीं हैं।"],
+  "Mobile number or password is not right.": ["মোবাইল নম্বর বা পাসওয়ার্ড ঠিক নয়।", "मोबाइल नंबर या पासवर्ड सही नहीं है।"],
+  "Current password is not right.": ["এখনকার পাসওয়ার্ড ঠিক নয়।", "मौजूदा पासवर्ड सही नहीं है।"],
+  "Enter your height and weight.": ["উচ্চতা আর ওজন দিন।", "अपनी लंबाई और वज़न दें।"],
+  "Tickets open": ["টিকিট চলছে", "टिकट चालू है"],
+  "Coming soon": ["শীঘ্রই আসছে", "जल्द आ रहा है"],
+  "We will tell you here when the date is fixed.": ["তারিখ ঠিক হলে এখানেই জানানো হবে।", "तारीख तय होने पर यहीं बताया जाएगा।"],
+  "We will tell you here when it opens.": ["শুরু হলে এখানেই জানানো হবে।", "शुरू होने पर यहीं बताया जाएगा।"],
+  "No notifications yet.": ["এখনও কোনো নোটিফিকেশন নেই।", "अभी कोई नोटिफ़िकेशन नहीं है।"],
+  "Your tickets.": ["আপনার টিকিট।", "आपके टिकट।"],
+  "Ticket booking opens soon": ["টিকিট কাটা শীঘ্রই শুরু", "टिकट बुकिंग जल्द शुरू होगी"],
+  "Ticket booking opens soon.": ["টিকিট কাটা শীঘ্রই শুরু হবে।", "टिकट बुकिंग जल्द शुरू होगी।"],
+  "No events yet": ["এখনও ইভেন্ট নেই", "अभी कोई इवेंट नहीं"],
+  "New events will show here.": ["নতুন ইভেন্ট এখানে দেখাবে।", "नए इवेंट यहाँ दिखेंगे।"],
+  "This mobile number already has an account.": ["এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে।", "इस मोबाइल नंबर से अकाउंट पहले से है।"],
+  "This Herbalife ID already has an account.": ["এই Herbalife ID-তে আগেই অ্যাকাউন্ট আছে।", "इस Herbalife ID से अकाउंट पहले से है।"],
+  "No internet. Please try again.": ["ইন্টারনেট নেই। আবার চেষ্টা করুন।", "इंटरनेट नहीं है। फिर से कोशिश करें।"],
+  "Enter your password.": ["পাসওয়ার্ড দিন।", "अपना पासवर्ड दें।"],
+  "Something went wrong. Please try again.": ["কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"],
+  "Please contact your organizer for now.": ["আপাতত আয়োজকের সঙ্গে যোগাযোগ করুন।", "अभी अपने आयोजक से संपर्क करें।"],
+  "Sign in with OTP is coming soon": ["OTP দিয়ে সাইন ইন শীঘ্রই আসছে", "OTP से साइन इन जल्द आ रहा है"],
+  "Go back": ["ফিরে যান", "वापस जाएँ"],
+  "Open WhatsApp": ["WhatsApp খুলুন", "WhatsApp खोलें"],
+  "Date to be announced": ["তারিখ পরে জানানো হবে", "तारीख बाद में बताई जाएगी"],
+  "Your account is ready.": ["আপনার অ্যাকাউন্ট তৈরি।", "आपका अकाउंट तैयार है।"],
+  "Welcome to Fitness Ideas": ["Fitness Ideas-এ স্বাগত", "Fitness Ideas में स्वागत है"],
+  "Choose your language": ["আপনার ভাষা বাছুন", "अपनी भाषा चुनें"]
+};
+const tl = r => { const at = ["bn","hi"].indexOf(lang); if (at < 0 || !r) return; const w = document.createTreeWalker(r,4); let n; while (n = w.nextNode()) { const k = n.data.trim(), t = Object.hasOwn(WORDS,k) && WORDS[k][at]; if (t) n.data = n.data.replace(k,t); } };
 
 // ---------- navigation ----------
+const ADMIN = /^a(dmin|ev|e|vc|lsd|pl|mb|up|ms|tm|set)$/;
 const TABS = [["home","Home","home"],["events","Events","cal"],["tickets","Tickets","tk"],["me","Profile","me"]];
 const draw = keep => {
   const i = v.indexOf(":"), k = i < 0 ? v : v.slice(0,i), a = i < 0 ? "" : v.slice(i+1), y = $("view").scrollTop, out = AUTH.includes(k);
   if (!out && !me) return;
-  if (/^a(dmin|ev|e|vc|lsd|pl|mb|up|ms|tm|set)$/.test(k) && !admin) { v = "home"; return draw(); }
+  if (ADMIN.test(k) && !admin) { v = "home"; return draw(); }
   if (k === "volume" && !volume) { v = "home"; return draw(); }
   $("view").innerHTML = `<div class="${keep ? "" : "in"}"${out ? ' style="min-height:100%;display:grid"' : ""}>${V[k](a)}</div>`;
   $("view").scrollTop = keep ? y : 0;
   $("tabs").hidden = out;
   const root = TABS.some(t => t[0] === v) ? v : hist.find(x => TABS.some(t => t[0] === x)) || "home";
   $("tabs").innerHTML = TABS.map(t => `<button data-tab="${t[0]}"${t[0] === root ? ' aria-current="page"' : ""}>${ic(t[2])}${t[1]}</button>`).join("");
-  document.documentElement.lang = lang; tl($("app"));
+  document.documentElement.lang = lang; tl($("tabs")); if (!ADMIN.test(k)) tl($("view"));
 };
 // New data must not wipe what someone is typing
 const refresh = () => { if (!$("view").querySelector("form,textarea,#ls")) draw(true); };
@@ -232,6 +353,8 @@ const go = x => { if (x === v) return; hist.push(v); history.pushState({},""); v
 const tab = x => { hist = []; v = x; draw(); };
 const back = () => hist.length ? history.back() : tab(me ? "home" : "welcome");
 addEventListener("popstate", () => { if (hist.length) { v = hist.pop(); draw(); } else if (me ? v !== "home" : v !== "welcome") tab(me ? "home" : "welcome"); else history.back(); });
+// Inside the Android app the phone's Back button goes back one screen, then to Home, then closes the app
+window.Capacitor?.Plugins?.App?.addListener("backButton", () => { const start = me ? "home" : "welcome"; if (hist.length) history.back(); else if (v !== start && v !== "splash") tab(start); else window.Capacitor.Plugins.App.exitApp(); });
 let timer;
 const pop = (t,b="") => { $("push").innerHTML = `<span class="mark"></span><div><h3>${esc(t)}</h3><small>${esc(b)}</small></div>`; tl($("push")); $("push").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("push").classList.remove("on"),3800); };
 const say = m => { if ($("err")) { $("err").textContent = m; tl($("err")); if (m) $("err").scrollIntoView({block:"nearest"}); } else if (m) pop(m); };
@@ -252,12 +375,13 @@ const enter = async user => {
   const m = await getDoc(doc(db,"members",me.id)).catch(() => null);
   if (m?.exists()) { const {name,level} = m.data(); if (name !== me.name || level !== me.level || !me.ok) { await updateDoc(ref,{name,level,ok:true}).catch(console.error); me = {...me,name,level,ok:true}; } }
   listen(ref, d => { if (d.exists()) { me = d.data(); refresh(); } });
-  listen(collection(db,"events"), q => { E = rows(q); refresh(); });
+  listen(collection(db,"events"), q => { E = withPrograms(rows(q)); refresh(); });
   listen(query(collection(db,"notices"),orderBy("at","desc"),limit(30)), q => { notices = rows(q); refresh(); });
   listen(doc(db,"settings","app"), d => { cfg = d.data() || {}; refresh(); });
   listen(doc(db,"volumes",me.id), d => { volume = d.exists() ? d.data() : null; refresh(); });
   let adminList = false;
   listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); } refresh(); });
+  if (me.lang !== lang) updateDoc(ref,{lang}).catch(console.error);
   tab("home");
 };
 const splash = new Promise(r => setTimeout(r,1500));
@@ -296,7 +420,7 @@ async fEv(form) {
   if (!n || (id !== "lsd" && (!d || !t))) return say("Enter the name, date and time."); if (pr.some(p => p <= 0)) return say("Enter a price for every level."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID.");
   const data = {n,d,t,ven:val("ev"),x:val("ex"),upi,q:qr,pr,u:$("eu").checked,c:$("ec").value,max:Math.max(0,Math.floor(+$("emx").value) || 0),pm:id === "lsd" || upi || qr ? "upi" : "team"}, key = old ? id : newId("n");
   await batched([["events",key,data],...(id === "lsd" ? E.filter(e => e.g).map(e => ["events",e.id,{pr,u:data.u,c:data.c,max:data.max,x:data.x}]) : [])]);
-  if (id !== "lsd") { if (!old || !old.d) await notify("New event: " + n,dt(d) + ", " + t); else if (old.d !== d || old.t !== t) await notify("Date changed: " + n,"Now " + dt(d) + ", " + t); }
+  if (id !== "lsd") { if (!old || !isOn(old)) await notify("Tickets open: " + n,dt(d) + ", " + t); else if (old.d !== d || old.t !== t) await notify("Date changed: " + n,"Now " + dt(d) + ", " + t); }
   back(); pop("Event saved",n);
 },
 async fVac() { const n = val("vn"), link = val("vl"), had = vac()?.link; if (!n) return say("Enter a name."); if (link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return say("The link must start with https://"); await batched([["events","vac",{n,link,vac:true}]]); if (link && !had) await notify(n + " registration is open","Tap it on the home page to register."); back(); pop("Vacation saved",n); },
@@ -334,7 +458,6 @@ const loadList = async k => {
 };
 const DO = {
   load: loadList,
-  starter: () => batched(STARTER.map(({id,...e}) => ["events",id,e.vac ? e : {d:"",t:"",ven:"",x:"",upi:"",q:"",pr:[],c:RULES[0],pm:"team",...e}])),
   async del(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to remove"; return; } await deleteDoc(doc(db,"events",id)); back(); pop("Removed"); },
   async rmadmin(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again"; return; } await deleteDoc(doc(db,"admins",id)); },
   async level() { const level = $("pl").value, p = person; await batched([["members",p.id,{name:p.name,level}],...(p.uid ? [["users",p.uid,{level,ok:true}]] : [])]); person = {...p,level}; draw(); pop("Level saved",p.name); }
@@ -346,7 +469,7 @@ $("app").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.go) go(d.go); else if (d.tab) tab(d.tab); else if ("back" in d) back();
   else if (d.eye) { const i = $(d.eye), h = i.type === "password"; i.type = h ? "text" : "password"; b.textContent = h ? "Hide" : "Show"; tl(b); }
-  else if (d.act === "lang") { lang = lang === "en" ? "bn" : "en"; store("lang",lang); draw(true); if (me) updateDoc(doc(db,"users",auth.currentUser.uid),{lang}).catch(console.error); }
+  else if (d.lang) { lang = d.lang; store("lang",lang); draw(true); if (me) updateDoc(doc(db,"users",auth.currentUser.uid),{lang}).catch(console.error); }
   else if (d.act === "out") busy(b, () => signOut(auth));
   else if (d.do) busy(b, () => DO[d.do](d.x,b));
 });
