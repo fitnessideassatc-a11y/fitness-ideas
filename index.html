@@ -80,16 +80,18 @@ input[type=file]{height:auto;padding:12px;font-size:14px}
 
 #app{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:#000}#view{background:var(--ivory)}
 .po,.car .po{min-height:0;gap:6px;padding:16px 18px}.po b,.car .po b{font-size:25px;line-height:1.12}.po i{margin-top:6px;font-size:14px;padding:4px 12px}.big .po{min-height:0;padding:18px;gap:6px}.big .po b{font-size:32px;line-height:1.08}.big .po em{font-size:14px}.big .po i{font-size:15px;padding:6px 14px}
+.po[hidden]{display:none}.gd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gd .po{padding:14px;border-radius:20px;min-height:136px}.gd .po b{font-size:19px;line-height:1.15}.gd .po .when{font-size:13px}.gd .po i{margin-top:auto;font-size:13px;padding:4px 10px;line-height:1.25}.big .po{min-height:176px}.big .po b{font-size:36px}.big .po i{margin-top:auto}
 .po .when{font-size:15px;font-weight:500}.po.off{background:#d9dacd;color:#5c5d53}.po.off em{color:#5c5d53}.po.off i{background:#c6c7b9;color:#46473f}
 .ev.off{background:#e9eadd;color:#5c5d53}.ev.off .dy{background:#c6c7b9;color:#46473f}
 .lp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lp button{min-height:50px;border:1.5px solid #6b6c62;border-radius:16px;text-align:center;font-weight:600}.lp [aria-pressed=true]{background:var(--ivory);color:#000;border-color:var(--ivory)}.pad .lp [aria-pressed=true]{background:#000;color:var(--ivory);border-color:#000}
+.tk .po{border-radius:0}.qr{width:min(230px,72%)}.cp{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;overflow-wrap:anywhere}.cp strong{flex:1;user-select:text;-webkit-user-select:text}.cp button{height:44px;padding:0 14px;font-weight:600;border-radius:10px;background:var(--gold)}
 button:disabled{opacity:.55}form.pad[hidden]{display:none}
 </style></head><body>
 <div id="app"><main id="view"></main><nav id="tabs" aria-label="Main" hidden></nav><div id="push" role="status"></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,deleteUser,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,doc,getDoc,getDocs,setDoc,deleteDoc,updateDoc,addDoc,collection,query,where,orderBy,limit,onSnapshot,writeBatch,serverTimestamp,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,getDoc,getDocs,setDoc,deleteDoc,updateDoc,addDoc,collection,query,where,orderBy,limit,onSnapshot,writeBatch,serverTimestamp,getCountFromServer,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuWNwFXdHO8QQc5ZSnKBkzT8fCOF693UQ",
@@ -110,6 +112,8 @@ const STARTER = [
   {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
 ];
 
+const APP_VERSION = 5; // raise by 1 with every new app version
+
 // ---------- helpers ----------
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -122,23 +126,80 @@ const num = n => Number(n).toLocaleString("en-IN");
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 const dt = (d,o={weekday:"short",day:"numeric",month:"short",year:"numeric"}) => d ? new Date(d+"T00:00").toLocaleDateString("en-IN",o) : "Date to be announced";
 const store = (k,v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k,v); } catch { return null; } };
-const PATHS = {home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",cal:"M4 5h16v16H4zM4 10h16M8 2v5M16 2v5",tk:"M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 7v10",me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 4-6 8-6s7 1 8 6",bell:"M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",back:"M15 5l-7 7 7 7",sun:"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M1 12h2M21 12h2M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"};
+const PATHS = {card:"M3 6h18v13H3zM3 10h18",home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",cal:"M4 5h16v16H4zM4 10h16M8 2v5M16 2v5",tk:"M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 7v10",me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 4-6 8-6s7 1 8 6",bell:"M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",back:"M15 5l-7 7 7 7",sun:"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M1 12h2M21 12h2M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"};
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 
 // ---------- state ----------
 let v = "splash", hist = [], f = {}, lang = ["en","bn","hi"].includes(store("lang")) ? store("lang") : "en";
 let myUid = "", me = null, admin = false, joining = false, found = null, qr = "", subs = [], started = false;
+let orders = [], waiting = [], umsPaid = null, sales = null, book = {q:1,g:[]}, seat = 0;
 let E = [], notices = [], volume = null, cfg = {}, admins = [], counts = null, person = null;
 const AUTH = ["splash","welcome","up1","up2","signin","forgot"];
 // Your programs always show, in grey, even before an admin has filled them in
 const isProgram = id => STARTER.some(p => p.id === id);
 const withPrograms = a => [...a, ...STARTER.filter(p => !a.some(e => e.id === p.id)).map(p => ({d:"",t:"",ven:"",x:"",upi:"",q:"",pr:[],c:RULES[0],pm:"team",...p}))];
 // An event is on when its date is set and not over. LSD needs a place, the vacation needs its link.
-const isOn = e => e.vac ? !!e.link : e.id === "lsd" ? places().length > 0 : !!e.d && e.d >= today();
-const main = () => E.filter(e => !e.vac && !e.g).sort((a,b) => isOn(b) - isOn(a) || (a.d||"9").localeCompare(b.d||"9") || a.n.localeCompare(b.n));
+const isOn = e => !e.id ? false : e.vac ? !!e.link : e.id === "lsd" ? openPlaces().length > 0 : !!e.d && e.d >= today();
+const when = e => e.id === "lsd" ? openPlaces()[0]?.d || "9" : e.d || "9";
+const main = () => E.filter(e => !e.vac && !e.g).sort((a,b) => isOn(b) - isOn(a) || (isOn(a) ? when(a).localeCompare(when(b)) : 0) || a.n.localeCompare(b.n));
+// The big card is the vacation while its registration is open, otherwise the nearest event
+const nextUp = () => { const a = main(); return isOn(vac() || {}) ? vac() : a[0] && isOn(a[0]) ? a[0] : vac() || a[0]; };
 const vac = () => E.find(e => e.vac), lsd = () => E.find(e => e.id === "lsd");
-const places = () => E.filter(e => e.g && e.d >= today()).sort((a,b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
-const myNotices = () => notices.filter(n => n.to === "Everyone" || n.to === me?.level || (n.to === "GET Team and above" && LEVELS.indexOf(me?.level) >= 4));
+const places = () => E.filter(e => e.g).sort((a,b) => isOn(b) - isOn(a) || (isOn(a) ? a.d.localeCompare(b.d) : 0) || a.pl.localeCompare(b.pl));
+const openPlaces = () => places().filter(isOn);
+// Each time a finished event gets a new date it is a new edition, so old tickets stop working and the ticket limit starts again
+const edition = old => old && isOn(old) ? old.ed || "" : Date.now().toString(36);
+const same = (o,e) => o.e === e.id && (o.ed || "") === (e.ed || "");
+const levelNo = () => LEVELS.indexOf(me?.level);
+const secs = x => x?.seconds ?? (typeof x === "number" ? x/1000 : Date.now()/1000);
+// News about my own payments sits with the notices everyone gets
+const myNotices = () => [...notices.filter(n => n.to === "Everyone" || n.to === me?.level || (n.to === "GET Team and above" && levelNo() >= 4)),
+  ...orders.filter(o => o.st !== "wait").map(o => ({id:o.id+o.st,at:o.done,t:o.st === "ok" ? (o.e === "ums" ? "Recharge confirmed" : "Ticket confirmed") : "Payment not found",b:o.en + (o.st === "ok" ? "" : ". Please check the UTR and submit again."),go:o.e === "ums" ? "ums" : "tk:"+o.id})),
+  ...(umsNeeded() && !umsPaid && new Date().getDate() > 10 && !orders.some(o => o.e === "ums" && o.mo === month() && o.st === "wait") ? [{id:"ums"+month(),at:new Date(new Date().getFullYear(),new Date().getMonth(),11)/1,t:"Monthly recharge overdue",b:"The 10th has passed. Please complete your UMS recharge.",go:"ums"}] : [])
+].sort((a,b) => secs(b.at) - secs(a.at));
+// ---------- money, tickets and UMS ----------
+const rs = n => "₹" + num(n);
+const month = () => { const d = new Date(Date.now() + 198e5); return d.getUTCFullYear() + "-" + (d.getUTCMonth()+1); }; // India time
+const monthName = m => { const [y,k] = (m || month()).split("-"); return new Date(y,k-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"}); };
+const umsNeeded = () => levelNo() >= 4, umsFee = () => cfg.ums || 7999, umsWait = () => orders.find(o => o.e === "ums" && o.mo === month() && o.st === "wait");
+const priceOf = e => e?.pr?.[levelNo()] || 0;
+const payTo = e => e && (e.upi || e.q) ? {upi:e.upi,q:e.q} : e?.g && (lsd()?.upi || lsd()?.q) ? {upi:lsd().upi,q:lsd().q} : {upi:cfg.upi,q:cfg.q};
+const canPay = (upi,q) => !!(upi || q || lsd()?.upi || lsd()?.q || cfg.upi || cfg.q);
+const live = o => E.find(e => same(o,e)) || o;
+const code = (o,i) => `FI-${o.id}-${i+1}`;
+const orderId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+const pill = o => o.st === "ok" ? '<span class="pill ok">Confirmed</span>' : o.st === "wait" ? '<span class="pill w">Checking payment</span>' : '<span class="pill bad">Payment not found</span>';
+const umsPill = () => umsPaid ? '<span class="pill ok">Paid</span>' : umsWait() ? '<span class="pill w">Checking payment</span>' : new Date().getDate() > 10 ? '<span class="pill bad">Overdue</span>' : '<span class="pill w">Due</span>';
+const dl = a => `<dl>${a.map(([k,x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`;
+
+// QR codes are drawn here, so tickets also open without internet. Byte mode, medium error correction, versions 1 to 10.
+const qrSvg = text => {
+  const data = [...new TextEncoder().encode(text)], ECC = [10,16,26,18,24,16,18,22,22,26], BLK = [1,1,1,2,2,4,4,4,5,5];
+  const raw = v => { let r = (16*v+128)*v+64; if (v > 1) { const a = Math.floor(v/7)+2; r -= (25*a-10)*a-55; if (v > 6) r -= 36; } return r >> 3; };
+  let v = 1; while (v < 11 && 4 + (v > 9 ? 16 : 8) + data.length*8 > (raw(v) - ECC[v-1]*BLK[v-1])*8) v++; if (v > 10) return "";
+  const cap = raw(v) - ECC[v-1]*BLK[v-1], bits = [], put = (x,n) => { for (let i = n-1; i >= 0; i--) bits.push(x >> i & 1); };
+  put(4,4); put(data.length,v > 9 ? 16 : 8); data.forEach(b => put(b,8)); put(0,Math.min(4,cap*8-bits.length)); put(0,(8-bits.length%8)%8);
+  const words = []; for (let i = 0; i < bits.length; i += 8) words.push(parseInt(bits.slice(i,i+8).join(""),2)); for (let p = 0xEC; words.length < cap; p ^= 0xEC^0x11) words.push(p);
+  const mul = (x,y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >> 7)*0x11D); z ^= (y >> i & 1)*x; } return z; };
+  const ecl = ECC[v-1], nb = BLK[v-1], gen = Array(ecl).fill(0); gen[ecl-1] = 1; for (let i = 0, root = 1; i < ecl; i++) { for (let j = 0; j < ecl; j++) { gen[j] = mul(gen[j],root); if (j+1 < ecl) gen[j] ^= gen[j+1]; } root = mul(root,2); }
+  const short = nb - raw(v) % nb, len = Math.floor(raw(v)/nb), blocks = []; for (let i = 0, k = 0; i < nb; i++) { const d = words.slice(k,k + len - ecl + (i < short ? 0 : 1)); k += d.length; const e = Array(ecl).fill(0); d.forEach(b => { const f = b ^ e.shift(); e.push(0); gen.forEach((g,j) => e[j] ^= mul(g,f)); }); blocks.push([d,e]); }
+  const out = []; for (let i = 0; i <= len - ecl; i++) blocks.forEach(b => i < b[0].length && out.push(b[0][i])); for (let i = 0; i < ecl; i++) blocks.forEach(b => out.push(b[1][i]));
+  const n = v*4+17, M = Array.from({length:n},() => Array(n).fill(0)), F = Array.from({length:n},() => Array(n).fill(0)), set = (x,y,d) => { M[y][x] = +d; F[y][x] = 1; };
+  for (let i = 0; i < n; i++) { set(6,i,i%2 === 0); set(i,6,i%2 === 0); }
+  [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy]) => { for (let y = -4; y < 5; y++) for (let x = -4; x < 5; x++) { const d = Math.max(Math.abs(x),Math.abs(y)); if (cx+x >= 0 && cx+x < n && cy+y >= 0 && cy+y < n) set(cx+x,cy+y,d !== 2 && d !== 4); } });
+  const al = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]][v-1], L = al.length-1;
+  al.forEach((cx,i) => al.forEach((cy,j) => { if ((!i && !j) || (!i && j === L) || (i === L && !j)) return; for (let y = -2; y < 3; y++) for (let x = -2; x < 3; x++) set(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y)) !== 1); }));
+  const format = m => { let q = m; for (let i = 0; i < 10; i++) q = (q << 1) ^ ((q >> 9)*0x537); const b = (m << 10 | q) ^ 0x5412, g = i => b >> i & 1; for (let i = 0; i < 6; i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8)); for (let i = 9; i < 15; i++) set(14-i,8,g(i)); for (let i = 0; i < 8; i++) set(n-1-i,8,g(i)); for (let i = 8; i < 15; i++) set(8,n-15+i,g(i)); set(8,n-8,1); };
+  format(0);
+  if (v > 6) { let q = v; for (let i = 0; i < 12; i++) q = (q << 1) ^ ((q >> 11)*0x1F25); const b = v << 12 | q; for (let i = 0; i < 18; i++) { const a = n-11+i%3, c = Math.floor(i/3); set(a,c,b >> i & 1); set(c,a,b >> i & 1); } }
+  let k = 0; for (let right = n-1; right > 0; right -= 2) { if (right === 6) right = 5; for (let t = 0; t < n; t++) for (let j = 0; j < 2; j++) { const x = right-j, y = (right+1 & 2) === 0 ? n-1-t : t; if (!F[y][x] && k < out.length*8) { M[y][x] = out[k >> 3] >> (7-(k & 7)) & 1; k++; } } }
+  const MASK = [(x,y) => (x+y)%2,(x,y) => y%2,x => x%3,(x,y) => (x+y)%3,(x,y) => (Math.floor(x/3)+Math.floor(y/2))%2], base = M.map(a => [...a]); let best = 1e9, pick = 0;
+  const paint = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x]) M[y][x] = base[y][x] ^ (MASK[m](x,y) === 0 ? 1 : 0); format(m); };
+  MASK.forEach((_,m) => { paint(m); let p = 0, dark = 0; for (let y = 0; y < n; y++) { let a = 0, b = 0; for (let x = 0; x < n; x++) { dark += M[y][x]; a = x && M[y][x] === M[y][x-1] ? a+1 : 1; b = x && M[x][y] === M[x-1][y] ? b+1 : 1; p += (a === 5 ? 3 : a > 5) + (b === 5 ? 3 : b > 5); if (x && y && M[y][x] === M[y-1][x] && M[y][x] === M[y][x-1] && M[y][x] === M[y-1][x-1]) p += 3; } } p += Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10; if (p < best) { best = p; pick = m; } }); paint(pick);
+  let path = ""; M.forEach((a,y) => a.forEach((d,x) => { if (d) path += `M${x} ${y}h1v1h-1z`; })); return `<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="QR code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n+6}v${n+6}h-${n+6}z"/><path d="${path}"/></svg>`;
+};
+const upiLink = (p,total,note) => `upi://pay?pa=${encodeURIComponent(p.upi).replace("%40","@")}&pn=${encodeURIComponent("Fitness Ideas")}&am=${total}&cu=INR&tn=${encodeURIComponent(note)}`;
+const payBox = (p,total,note) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:14px"><h2>Pay ${rs(total)}</h2>${p.q ? `<img class="uqr" src="${esc(p.q)}" alt="Payment QR code">` : qrSvg(upiLink(p,total,note))}${p.upi ? `<div class="cp"><strong>${esc(p.upi)}</strong><button type="button" data-copy="${esc(p.upi)}">Copy</button></div><a class="btn" href="${esc(upiLink(p,total,note))}">Pay with a UPI app</a>` : ""}<small>After you pay, find the 12-digit UTR number in your UPI app and enter it below.</small></section>${fld("UTR number (12 digits)","utr",book.utr,'data-keep inputmode="numeric" maxlength="12" autocomplete="off"')}`;
 
 // ---------- pieces ----------
 const logo = '<img src="logo.png" alt="Fitness Ideas logo" width="372" height="362">';
@@ -154,10 +215,12 @@ const err = '<div id="err" role="alert"></div>', TEL = 'type="tel" inputmode="nu
 const authPage = (t,p,id,b) => `<div class="auth"><div class="hd"><button class="ic" data-back aria-label="Back">${ic("back")}</button>${logo}<h1>${t}</h1><p>${p}</p></div><form id="${id}" novalidate>${b}</form></div>`;
 const card = (l,go="") => `<div class="row"><div><h3>${l}</h3>${go ? `<small>${go}</small>` : ""}</div></div>`;
 const ext = e => `href="${esc(e.link)}" target="_blank" rel="noopener"`;
-const face = (e,k="") => { const on = isOn(e); return `${k ? `<em>${k}</em>` : ""}<b>${esc(e.n)}</b>${on && !e.vac ? `<span class="when">${e.id === "lsd" ? places().length + (places().length === 1 ? " place" : " places") + " to choose from" : dt(e.d) + (e.t ? ", " + esc(e.t) : "")}</span>` : ""}<i>${e.vac ? (on ? "Register now" : "Registration opens soon") : on ? "Tickets open" : "Coming soon"}</i>`; };
+const face = (e,k="") => { const on = isOn(e); return `${k ? `<em>${k}</em>` : ""}<b>${esc(e.n)}</b>${on && !e.vac ? `<span class="when">${e.id === "lsd" ? openPlaces().length + (openPlaces().length === 1 ? " place" : " places") + " open" : dt(e.d) + (e.t ? ", " + esc(e.t) : "")}</span>` : ""}<i>${e.vac ? (on ? "Register now" : "Registration opens soon") : on ? "Tickets open" : "Coming soon"}</i>`; };
+const updateCard = () => cfg.ver > APP_VERSION && /^https:\/\//.test(cfg.link || "") ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>New version available</h2><p>Please update the app to keep everything working.</p><a class="btn" href="${esc(cfg.link)}" target="_blank" rel="noopener">Update now</a></section>` : "";
 const poster = (e,k) => e.vac && e.link ? `<a class="po" ${ext(e)}>${face(e,k)}</a>` : `<button class="po${isOn(e) ? "" : " off"}" data-go="e:${esc(e.id)}">${face(e,k)}</button>`;
+const placeBox = e => `<button class="po${isOn(e) ? "" : " off"}" data-go="e:${esc(e.id)}" data-s="${esc((e.pl + " " + (e.ven || "")).toLowerCase())}"><b>${esc(e.pl)}</b>${isOn(e) ? `<span class="when">${dt(e.d,{day:"numeric",month:"short",weekday:"short"})}, ${esc(e.t)}</span>` : ""}<i>${isOn(e) ? "Tickets open" : "Coming soon"}</i></button>`;
 const line = (id,h,m,a,b,find="",on=true) => `<button class="ev${on ? "" : " off"}" data-go="e:${esc(id)}" data-s="${esc(find)}"><span class="dy"><b>${a}</b><span>${b}</span></span><div><h3>${esc(h)}</h3><small>${m}</small></div></button>`;
-const one = e => { const on = isOn(e) || !!(e.g && e.d >= today()); return line(e.id, e.pl || e.n, on ? `${dt(e.d,{weekday:"long"})}, ${esc(e.t)}${e.ven ? "<br>" + esc(e.ven) : ""}` : "Coming soon", on ? new Date(e.d+"T00:00").getDate() : "–", on ? dt(e.d,{month:"short"}) : "Soon", (e.pl + " " + e.ven).toLowerCase(), on); };
+const one = e => { const on = isOn(e); return line(e.id, e.pl || e.n, on ? `${dt(e.d,{weekday:"long"})}, ${esc(e.t)}${e.ven ? "<br>" + esc(e.ven) : ""}` : "Coming soon", on ? new Date(e.d+"T00:00").getDate() : "–", on ? dt(e.d,{month:"short"}) : "Soon", (e.pl + " " + e.ven).toLowerCase(), on); };
 const list = () => main().map(e => e.id === "lsd" ? line("lsd", e.n, "Choose the place you want", places().length, places().length === 1 ? "place" : "places", "", isOn(e)) : one(e)).join("") || card("No events yet","New events will show here.");
 const bigVac = () => vac() ? `<div class="big">${poster(vac(),"Vacation")}</div>` : "";
 const who = () => `<div class="who"><b>${esc(me.name[0])}</b><div><h3 style="font-size:21px">${esc(me.name)}</h3><span class="pill">${esc(me.level)}</span><small>${esc(me.id)} · ${esc(me.m)}</small></div></div>`;
@@ -176,50 +239,123 @@ up2: () => authPage(found ? "We found you" : "Your details", found ? "Check your
 signin: () => authPage("Sign in","Welcome back to Fitness Ideas","fIn", fld("Mobile number","mob","",TEL) + pw("Password","p1","current-password") + err + '<button class="btn">Sign in</button><button type="button" class="lnk" data-go="forgot">Forgot password?</button>'),
 forgot: () => authPage("Forgot password","Sign in with OTP is coming soon","fNo", '<p>Please contact your organizer for now.</p><button type="button" class="btn" data-back>Go back</button>'),
 home: () => `<header class="top dark"><span class="mark" aria-hidden="true"></span><div style="flex:1"><small style="display:block;font-size:13px">Welcome back</small><span style="display:block;font-size:15px;font-weight:600">${esc(me.name)}</span></div><button class="ic" data-go="notes" aria-label="Notifications">${ic("bell")}${myNotices()[0] && myNotices()[0].id !== store("seen") ? '<i class="dot"></i>' : ""}</button></header>
-<div class="pad">${bigVac()}${volume ? `<button class="row dark" data-go="volume" style="display:block;border:0"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><h3>Requalify</h3><span>${num(Math.max(0,volume.n-volume.v))} points to go</span></div><div class="bar"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div></button>` : ""}
-<h2>Events</h2>${main().map(e => poster(e)).join("") || list()}</div>`,
+<div class="pad">${updateCard()}${nextUp() ? `<div class="big">${poster(nextUp(),nextUp().vac ? "Vacation" : "Next event")}</div>` : ""}
+${volume ? `<button class="row dark" data-go="volume" style="display:block;border:0"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><h3>Requalify</h3><span>${num(Math.max(0,volume.n-volume.v))} points to go</span></div><div class="bar"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div></button>` : ""}
+${umsNeeded() ? row("card","View Monthly Universal Membership Recharge",(umsPaid ? monthName() : "Pay by the 10th") + "</small><br>" + umsPill() + "<small>","ums") : ""}
+<h2>Events</h2><div class="gd">${[...main(),...(vac() ? [vac()] : [])].filter(e => e !== nextUp()).sort((a,b) => isOn(b) - isOn(a)).map(e => poster(e)).join("")}</div></div>`,
 events: () => top("Events",0) + `<div class="pad">${bigVac()}${list()}</div>`,
-tickets: () => top("My tickets",0) + `<div class="pad"><div class="c" style="padding:48px 12px;display:grid;gap:14px"><h2>No tickets yet</h2><p class="m">Ticket booking opens soon.</p><button class="btn" data-tab="events">Browse events</button></div></div>`,
+tickets: () => { const a = orders.filter(o => o.e !== "ums"); return top("My tickets",0) + `<div class="pad">${a.map(o => row("tk",esc(o.en),`${dt(live(o).d)} · ${o.q} ${o.q === 1 ? "ticket" : "tickets"}`,"tk:"+o.id,pill(o))).join("") || `<div class="c" style="padding:48px 12px;display:grid;gap:14px"><h2>No tickets yet</h2><p class="m">Your ticket shows here after your payment is confirmed.</p><button class="btn" data-tab="events">Browse events</button></div>`}</div>`; },
+tk: id => { const o = orders.find(o => o.id === id); if (!o) return top("Ticket") + '<div class="pad"></div>'; const e = live(o);
+  return top(o.q > 1 ? "Tickets" : "Ticket") + `<div class="pad">${o.st === "ok" ? o.names.map((n,i) => `<article class="tk"><div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><div class="b"><h1>${esc(n)}</h1>${dl([["Date",dt(e.d)],["Time",e.t],["Venue",e.ven || "To be announced"],...(i ? [["Booked by",o.name]] : [["Level",o.level]]),["Herbalife ID",o.hid],["Paid",rs(o.p)]])}</div><hr><div class="b c">${qrSvg(code(o,i))}<strong>${code(o,i)}</strong>${o.used?.[i] ? '<span class="pill bad" style="justify-self:center">Already used</span>' : ""}</div></article>`).join("") : `<div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><span>${pill(o)}</span>${dl([["Tickets",o.q],["Amount",rs(o.total)],["UTR",o.utr]])}<p>${o.st === "wait" ? "Your QR ticket comes here after the team checks your payment." : "The team could not find this payment. Please check the UTR and book again."}</p>${o.st === "bad" ? `<button class="btn" data-go="bk:${esc(o.e)}">Book again</button>` : ""}`}</div>`; },
+bk: id => { const e = E.find(x => x.id === id), p = priceOf(e), to = payTo(e); if (!e || !isOn(e) || !p || !(to.upi || to.q)) return top("Book ticket") + `<div class="pad">${card("Ticket booking opens soon")}</div>`;
+  if (e.u && umsNeeded() && !umsPaid) return top("Book ticket") + `<div class="pad">${umsWait() ? card("Your recharge is being checked","You can book after the team confirms it.") : card("Recharge needed first","Complete this month's UMS to book this ticket.") + '<button class="btn" data-go="ums">Go to recharge</button>'}</div>`;
+  const left = e.max ? e.max - seat : 50; if (left < 1) return top("Book ticket") + `<div class="pad">${card("You already have all your tickets",`Up to ${e.max} per person.`)}<button class="btn" data-tab="tickets">View tickets</button></div>`;
+  book.q = Math.min(book.q,left); const self = !orders.some(o => same(o,e) && o.st !== "bad"), extra = self ? book.q-1 : book.q;
+  return top("Book ticket") + `<form class="pad" id="fBook" data-id="${esc(id)}" novalidate><div class="po"><b>${esc(e.n)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div>${dl([["Herbalife ID",me.id],["Name",me.name],["Level",me.level]])}<dl><div><dt>Your price</dt><dd style="font-size:22px">${rs(p)}</dd></div></dl>
+<div class="qn"><span>Tickets${e.max ? `<small style="display:block;font-weight:400">Up to ${e.max} per person</small>` : ""}</span><button type="button" data-q="-1" aria-label="One less"${book.q < 2 ? " disabled" : ""}>−</button><output>${book.q}</output><button type="button" data-q="1" aria-label="One more"${book.q >= left ? " disabled" : ""}>+</button></div>
+${Array.from({length:extra},(_,i) => fld(e.max === 2 ? "Spouse full name" : `Guest ${i+1} name (optional)`,"g"+i,book.g[i] || "","data-keep")).join("")}${payBox(to,p*book.q,e.n + " " + me.id)}${err}<button class="btn">Submit for checking</button><small>The team checks your payment, then your QR ticket comes here.</small></form>`; },
+ums: () => { const to = {upi:cfg.upi,q:cfg.q}, h = top("Monthly recharge"); if (!umsNeeded()) return h + `<div class="pad">${card("Not needed for your level","The monthly recharge is for GET Team and above.")}</div>`;
+  const box = `<div class="row" style="display:grid;gap:10px;padding:18px"><span>${umsPill()}</span><h1>${rs(umsFee())}</h1><p>Universal Membership Recharge for ${monthName()}. Pay by the 10th of every month.</p></div>`;
+  return h + (umsPaid ? `<div class="pad">${box}<button class="btn" data-tab="events">Browse events</button></div>` : umsWait() ? `<div class="pad">${box}${dl([["UTR",umsWait().utr]])}<p>The team is checking your payment.</p></div>` : !(to.upi || to.q) ? `<div class="pad">${box}${card("Payment opens soon")}</div>` : `<form class="pad" id="fUms" novalidate>${box}${payBox(to,umsFee(),"UMS " + me.id)}${err}<button class="btn">Submit for checking</button></form>`); },
 me: () => `<header class="top dark"><h2>Profile</h2><span class="chip"><b>${esc(me.name[0])}</b><span>${esc(me.name.split(" ")[0])}</span></span></header><div class="pad">
 <section class="sec" style="padding-bottom:18px">${who()}<button class="btn o" data-go="edit">Edit Profile</button></section>
 <section class="sec"><h2>Wellness Tools</h2><p>Track and manage your physical wellness metrics.</p>${li("BMI Calculator","Calculate and monitor your BMI.",'data-go="bmi"')}</section>
 <section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-go="lang"',`<span class="pill">${LANGS.find(l => l[0] === lang)[1]}</span>`)}</section>
-<section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}</section>
+<section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}${umsNeeded() ? li("Universal Recharge (UMS)","View the recharge and pay your monthly fee.",'data-go="ums"') : ""}</section>
 <section class="sec"><h2>Help & Support</h2><p>Contact the organizer.</p>${li("Talk To Us","Message the organizer on WhatsApp.",'data-go="talk"')}${li("Know My Coach","Your coach name and club code.",'data-go="coach"')}</section>
 ${admin ? `<section class="sec"><h2>Admin</h2><p>Only admins see this.</p>${li("Admin Panel","Events, members and messages.",'data-go="admin"')}</section>` : ""}
-<button class="btn" data-act="out">Sign out</button></div>`,
+<button class="btn" data-act="out">Sign out</button><small class="c">Version ${APP_VERSION}</small></div>`,
 lang: () => top("Switch Language") + `<div class="pad"><p>Choose your language</p>${langPick()}</div>`,
 edit: () => top("Edit Profile") + `<form class="pad" id="fEdit" novalidate><div class="fnd"><small>${esc(me.id)}</small><h2>${esc(me.name)}</h2><span class="pill">${esc(me.level)}</span><small>${esc(me.m)}</small></div>${me.ok ? "" : fld("Full name","nm",me.name)}${fld("Email (optional)","eml",me.email,'type="email"')}<small>To change your level or mobile number, ask the organizer.</small>${err}<button class="btn">Save changes</button></form>`,
 pass: () => top("Change Password") + `<form class="pad" id="fPass" novalidate>${pw("Current password","p0","current-password")}${pw("New password","p1")}${pw("Confirm password","p2")}${err}<button class="btn">Update password</button></form>`,
 bmi: () => top("BMI Calculator") + `<form class="pad" id="fBmi" novalidate><div class="two">${fld("Height (cm)","ht","",'inputmode="decimal"')}${fld("Weight (kg)","wt","",'inputmode="decimal"')}</div>${err}<button class="btn">Calculate</button><div id="res"></div><small>General ranges for adults, not a diagnosis.</small></form>`,
 talk: () => top("Talk To Us") + `<div class="pad"><div class="sec" style="padding-bottom:20px;display:grid;gap:14px"><h2>Message the organizer</h2>${cfg.wa ? `<a class="btn" href="https://wa.me/91${esc(cfg.wa)}" target="_blank" rel="noopener">Open WhatsApp</a>` : "<p>The WhatsApp number will be added soon.</p>"}</div></div>`,
 coach: () => top("Know My Coach") + `<div class="pad">${card("Coach details","Your coach details will be added soon.")}</div>`,
-notes: () => { const a = myNotices(); if (a[0]) store("seen",a[0].id); return top("Notifications") + `<div class="pad">${a.map(n => `<div class="row"><span class="ic dark">${ic("bell")}</span><div><h3>${esc(n.t)}</h3><small>${esc(n.b)}</small></div></div>`).join("") || '<p class="m">No notifications yet.</p>'}</div>`; },
+notes: () => { const a = myNotices(); if (a[0]) store("seen",a[0].id); return top("Notifications") + `<div class="pad">${a.map(n => n.go ? row("bell",esc(n.t),esc(n.b),esc(n.go)) : `<div class="row"><span class="ic dark">${ic("bell")}</span><div><h3>${esc(n.t)}</h3><small>${esc(n.b)}</small></div></div>`).join("") || '<p class="m">No notifications yet.</p>'}</div>`; },
 volume: () => top("Requalify") + `<div class="pad"><div class="row" style="display:grid;gap:12px;padding:20px"><h1>${num(Math.max(0,volume.n-volume.v))} points short</h1><div class="bar l"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div><dl><div><dt>Your volume</dt><dd>${num(volume.v)}</dd></div><div><dt>Needed</dt><dd>${num(volume.n)}</dd></div></dl></div></div>`,
-lsd: () => top("Lifestyle Day (LSD)") + `<div class="pad"><label><span>Search a place</span><input id="ls" type="search" autocomplete="off"></label><div id="ll" class="gs">${places().map(one).join("") || '<p class="m">New places will be added soon.</p>'}</div><p class="m" id="ln" hidden>No place found with this name.</p></div>`,
+lsd: () => top("Lifestyle Day (LSD)") + `<div class="pad"><label><span>Search a place</span><input id="ls" type="search" autocomplete="off"></label><div id="ll" class="gd">${places().map(placeBox).join("")}</div>${places().length ? "" : '<p class="m">New places will be added soon.</p>'}<p class="m" id="ln" hidden>No place found with this name.</p></div>`,
 e: id => { if (id === "lsd") return V.lsd(); const e = E.find(x => x.id === id); if (!e) return top("Event") + `<div class="pad">${card("This event is no longer available")}</div>`;
   if (e.vac) return top("Vacation") + `<div class="po">${face(e)}</div><div class="pad">${card("Registration opens soon","We will tell you here when it opens.")}</div>`;
-  return top("Event") + `<div class="po${isOn(e) || e.g ? "" : " off"}">${e.g ? `<b>${esc(e.n)}</b><i>${dt(e.d)}, ${esc(e.t)}</i>` : face(e)}</div><div class="pad"><dl><div><dt>Date</dt><dd>${dt(e.g || isOn(e) ? e.d : "")}</dd></div><div><dt>Time</dt><dd>${esc(e.t || "To be announced")}</dd></div><div><dt>Venue</dt><dd>${esc(e.ven || "To be announced")}</dd></div><div><dt>Tickets per person</dt><dd>${e.max || "No limit"}</dd></div><div><dt>If you cannot come</dt><dd>${esc(e.c)}</dd></div></dl>${e.x ? `<p>${esc(e.x)}</p>` : ""}${e.g || isOn(e) ? card("Ticket booking opens soon") : card("Coming soon","We will tell you here when the date is fixed.")}</div>`; },
+  return top("Event") + `<div class="po${isOn(e) ? "" : " off"}">${face(e)}</div><div class="pad"><dl><div><dt>Date</dt><dd>${dt(isOn(e) ? e.d : "")}</dd></div><div><dt>Time</dt><dd>${esc(e.t || "To be announced")}</dd></div><div><dt>Venue</dt><dd>${esc(e.ven || "To be announced")}</dd></div><div><dt>Tickets per person</dt><dd>${e.max || "No limit"}</dd></div><div><dt>If you cannot come</dt><dd>${esc(e.c)}</dd></div></dl>${e.x ? `<p>${esc(e.x)}</p>` : ""}${isOn(e) ? (orders.some(o => same(o,e) && o.st !== "bad") ? '<button class="btn o" data-tab="tickets">View tickets</button>' : "") + `<button class="btn" data-go="bk:${esc(e.id)}">Check my price and book</button>` : card("Coming soon","We will tell you here when the date is fixed.")}</div>`; },
 
-admin: () => top("Admin Panel") + `<div class="pad"><div class="st"><div><b>${counts ? num(counts[0]) : "…"}</b><small>IDs on list</small></div><div><b>${counts ? num(counts[1]) : "…"}</b><small>Accounts opened</small></div></div><section class="sec">${li("Events","Dates, prices by level and rules.",'data-go="aev"')}${li("Members","Find a member and correct the level.",'data-go="amb"')}${li("Upload lists","Member list and volume from Excel.",'data-go="aup"')}${li("Messages","Send a notice inside the app.",'data-go="ams"')}${li("Admin team","You and up to 5 people.",'data-go="atm"')}${li("Settings","WhatsApp number for Talk To Us.",'data-go="aset"')}</section></div>`,
-aev: () => top("Events") + `<div class="pad"><button class="btn" data-go="ae:new">Add event</button>${vac() ? row("sun",esc(vac().n),vac().link ? "Registration link added" : "Add the registration link","avc") : ""}${lsd() ? row("cal","LSD places",places().length + " places, each with its own payment","alsd") : ""}${E.filter(e => !e.vac && !e.g).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1).map(e => row("cal",esc(e.n),e.id === "lsd" ? "Prices and rules for every place" : dt(e.d),"ae:" + e.id)).join("")}</div>`,
+admin: () => top("Admin Panel") + `<div class="pad"><div class="st"><div><b>${counts ? num(counts[0]) : "…"}</b><small>IDs on list</small></div><div><b>${counts ? num(counts[1]) : "…"}</b><small>Accounts opened</small></div></div><section class="sec">${li("Events","Dates, prices by level and rules.",'data-go="aev"')}${li("Payments","Match the UTR and confirm tickets.",'data-go="apy"',waiting.length ? `<span class="pill">${waiting.length}</span>` : "")}${li("Tickets sold","Names and totals for each event.",'data-go="asl"')}${li("Gate check","Check a ticket code at entry.",'data-go="agt"')}${li("Members","Find a member and correct the level.",'data-go="amb"')}${li("Upload lists","Member list and volume from Excel.",'data-go="aup"')}${li("Messages","Send a notice inside the app.",'data-go="ams"')}${li("Admin team","You and up to 5 people.",'data-go="atm"')}${li("Settings","Team UPI, UMS fee and WhatsApp number.",'data-go="aset"')}</section></div>`,
+aev: () => top("Events") + `<div class="pad"><button class="btn" data-go="ae:new">Add event</button>${vac() ? row("sun",esc(vac().n),vac().link ? "Registration link added" : "Add the registration link","avc") : ""}${lsd() ? row("cal","LSD places",`${places().length} places, ${openPlaces().length} open now`,"alsd") : ""}${E.filter(e => !e.vac && !e.g).sort((a,b) => (a.d||"9") < (b.d||"9") ? -1 : 1).map(e => row("cal",esc(e.n),e.id === "lsd" ? "Prices, rules and UPI for every place" : dt(e.d),"ae:" + e.id)).join("")}</div>`,
 ae: id => { const e = E.find(x => x.id === id) || {n:"",d:"",t:"",ven:"",x:"",u:false,c:RULES[0],pm:"team",upi:"",max:2}; qr = e.q || ""; const hide = id === "lsd" ? " hidden" : "";
   return top(id === "new" ? "Add event" : "Edit event") + `<form class="pad" id="fEv" data-id="${esc(id)}" novalidate>${fld("Event name","en",e.n)}<div class="gs"${hide}><div class="two">${fld("Date","ed",e.d,'type="date"')}${fld("Time","et",e.t,'placeholder="10:00 AM"')}</div>${fld("Venue","ev",e.ven)}</div><label><span>About the event</span><textarea id="ex">${esc(e.x)}</textarea></label>${fld("Tickets per person (0 means no limit)","emx",e.max ?? 2,'inputmode="numeric"')}
 <label class="sw"><span>UMS needed (GET Team and above)</span><input id="eu" type="checkbox"${e.u ? " checked" : ""}></label>${pick("If someone cannot come","ec",RULES,e.c)}
-<div class="gs"${hide}><h2>Payment</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}</div>${priceGrid(e)}${err}<button class="btn">Save event</button>${id === "new" || isProgram(id) ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this event</button>`}</form>`; },
+<div class="gs"><h2>${id === "lsd" ? "UPI for all LSD places" : "Payment"}</h2><small>${id === "lsd" ? "Change it here any time. A place with its own UPI ID keeps its own." : "Leave empty to use the team UPI from Settings."}</small>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}</div>${priceGrid(e)}${err}<button class="btn">Save event</button>${id === "new" || isProgram(id) ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this event</button>`}</form>`; },
 avc: () => top("Vacation") + `<form class="pad" id="fVac" novalidate>${fld("Name","vn",vac()?.n)}${fld("Registration link","vl",vac()?.link,'type="url" inputmode="url" autocapitalize="off" placeholder="https://"')}<small>When a member taps the vacation, this link opens directly.</small>${err}<button class="btn">Save vacation</button></form>`,
-alsd: () => top("LSD places") + `<div class="pad"><button class="btn" data-go="apl:new">Add place</button>${places().map(e => row("cal",esc(e.pl),dt(e.d) + ", " + esc(e.upi),"apl:" + e.id)).join("")}<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Add many places</h2><small>Columns: Place, Date (DD/MM/YYYY), Time, Venue, UPI ID</small>${file("Excel or CSV file","xp",XL)}<label><span>Or paste rows</span><textarea id="tp" placeholder="Contai, 26/01/2027, 9:00 AM, Town Hall, name@bank"></textarea></label>${err}<button class="btn" data-do="load" data-x="p">Add places</button></section></div>`,
-apl: id => { const e = E.find(x => x.id === id) || {t:"9:00 AM"}; qr = e.q || ""; return top(id === "new" ? "Add place" : "Edit place") + `<form class="pad" id="fPl" data-id="${esc(id)}" novalidate>${fld("Place","lp",e.pl)}<div class="two">${fld("Date","ed",e.d,'type="date"')}${fld("Time","et",e.t)}</div>${fld("Venue","ev",e.ven)}<h2>Payment for this place</h2>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}${err}<button class="btn">Save place</button>${id === "new" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this place</button>`}</form>`; },
+alsd: () => top("LSD places") + `<div class="pad"><form id="fQuick" novalidate class="gs">${fld("New place name","qp","",'autocomplete="off" maxlength="40"')}<button class="btn">Add box</button></form><small>Tap a place to change its name, date or UPI, or to remove it. Places stay here every month. Set a new date to open one again.</small>${places().map(e => row("cal",esc(e.pl),(isOn(e) ? dt(e.d) : "No date set") + `<br>${esc(e.upi || (e.q ? "Own QR code" : "Same UPI as all LSD"))}`,"apl:" + e.id)).join("")}<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Add or update many places</h2><small>Columns: Place, Date (DD/MM/YYYY), Time, Venue, UPI ID. Only the place name is needed at first. If a place is already here, it is updated.</small>${file("Excel or CSV file","xp",XL)}<label><span>Or paste rows</span><textarea id="tp" placeholder="Contai, 26/01/2027, 9:00 AM, Town Hall, name@bank"></textarea></label>${err}<button class="btn" data-do="load" data-x="p">Save places</button></section></div>`,
+apl: id => { const e = E.find(x => x.id === id) || {t:"9:00 AM"}; qr = e.q || ""; return top(id === "new" ? "Add place" : "Edit place") + `<form class="pad" id="fPl" data-id="${esc(id)}" novalidate>${fld("Place","lp",e.pl)}<div class="two">${fld("Date","ed",isOn(e) ? e.d : "",'type="date"')}${fld("Time","et",e.t)}</div><small>Leave the date empty to show the place in grey.</small>${fld("Venue","ev",e.ven)}<h2>Payment for this place</h2><small>Leave empty to use the UPI set for all LSD places. You can change it any time.</small>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}${err}<button class="btn">Save place</button>${id === "new" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this place</button>`}</form>`; },
 amb: () => top("Members") + `<div class="pad"><form id="fFind" novalidate class="gs">${fld("Herbalife ID or mobile number","fq","",'autocomplete="off"')}${err}<button class="btn">Find member</button></form>${person ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${esc(person.name)}</h2><small>${esc(person.id)}${person.m ? " · " + esc(person.m) : " · no account yet"}</small>${pick("Level","pl",LEVELS,person.level)}<button class="btn" data-do="level">Save level</button></section>` : ""}</div>`,
 aup: () => top("Upload lists") + `<div class="pad">${[["m","Member list","Columns: ID, Name, Level","Add members"],["v","Volume","Columns: ID, Volume, Needed","Update volume"]].map(([k,h,c,b]) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${h}</h2><small>${c}</small>${file("Excel or CSV file","x"+k,XL)}<label><span>Or paste rows</span><textarea id="t${k}"></textarea></label><button class="btn" data-do="load" data-x="${k}">${b}</button></section>`).join("")}${err}</div>`,
 ams: () => top("Messages") + `<form class="pad" id="fMsg" novalidate>${pick("Send to","mt",["Everyone","GET Team and above",...LEVELS])}${fld("Title","mh","",'maxlength="60"')}<label><span>Message</span><textarea id="mb" maxlength="300"></textarea></label>${err}<button class="btn">Send message</button><small>Members see this in the app now. SMS and phone alerts come in a later step.</small></form>`,
 atm: () => top("Admin team") + `<div class="pad">${admins.map(a => `<div class="row"><span class="ic dark">${ic("me")}</span><div><h3>${esc(a.name)}</h3><small>${esc(a.m)}</small></div>${a.id === auth.currentUser?.uid ? '<span class="pill">You</span>' : `<button class="lnk" data-do="rmadmin" data-x="${esc(a.id)}">Remove</button>`}</div>`).join("")}${admins.length < 6 ? `<form id="fAdm" novalidate class="gs">${fld("Mobile number","mob","",TEL)}<small>The person must open an account in the app first.</small>${err}<button class="btn">Add admin</button></form>` : "<small>You have added 5 people.</small>"}<small>Every admin has the same access.</small></div>`,
-aset: () => top("Settings") + `<form class="pad" id="fSet" novalidate>${fld("WhatsApp number","mob",cfg.wa,TEL)}${err}<button class="btn">Save</button></form>`
+apy: () => { const names = [...new Map(waiting.map(o => [o.e,o.en])).entries()], a = waiting.filter(o => !book.only || o.e === book.only); return top("Payments") + `<div class="pad"><p class="m">Find the UTR and the amount in your bank or UPI app first. Then confirm.</p>${names.length > 1 ? `<label><span>Show</span><select id="only"><option value="">All (${waiting.length})</option>${names.map(([k,n]) => `<option value="${esc(k)}"${k === book.only ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : ""}${a.map(o => `<section class="sec" style="padding-bottom:18px"><h2>${esc(o.name)}</h2><small>${esc(o.hid)} · ${esc(o.level)} · ${esc(o.m)}</small><div style="margin-top:12px">${dl([["For",o.en + (o.e === "ums" ? "" : " × " + o.q)],["Amount",rs(o.total)],["UTR",o.utr]])}</div><div class="act"><button class="btn o" data-do="refuse" data-x="${o.id}">Not found</button><button class="btn" data-do="confirm" data-x="${o.id}">Confirm</button></div></section>`).join("") || card("No payments to check")}</div>`; },
+asl: id => { if (!id) return top("Tickets sold") + `<div class="pad">${E.filter(e => !e.vac && e.id !== "lsd").sort((a,b) => (b.d||"").localeCompare(a.d||"")).map(e => row("tk",esc(e.n),dt(e.d),"asl:"+e.id)).join("")}</div>`;
+  const e = E.find(x => x.id === id) || {n:"Event"}; return top("Tickets sold") + `<div class="pad"><h1>${esc(e.n)}</h1>${sales?.id === id ? `<div class="st"><div><b>${num(sales.a.reduce((n,o) => n+o.q,0))}</b><small>Tickets</small></div><div><b>${rs(sales.a.reduce((n,o) => n+o.total,0))}</b><small>Collected</small></div></div>${sales.a.map(o => `<div class="row"><div><h3>${o.names.map(esc).join(", ")}</h3><small>${esc(o.hid)} · ${esc(o.level)} · ${esc(o.m)}</small></div></div>`).join("") || card("No confirmed tickets yet")}` : '<p class="m">Loading</p>'}</div>`; },
+agt: () => top("Gate check") + `<div class="pad"><form id="fGate" novalidate class="gs">${fld("Ticket code","gc","",'autocapitalize="characters" autocomplete="off" placeholder="FI-XXXXXXXX-1"')}${err}<button class="btn">Check ticket</button></form><div id="res"></div><small>Camera scanning comes in the next app version.</small></div>`,
+aset: () => { qr = cfg.q || ""; return top("Settings") + `<form class="pad" id="fSet" novalidate><h2>Team payment</h2><small>Used for every event without its own UPI ID, and for UMS.</small>${fld("Team UPI ID","ei",cfg.upi,'autocapitalize="off"')}${file("Team QR code image (optional)","eq","image/*")}${qrBox()}${qr ? '<button type="button" class="lnk" data-do="noqr">Remove QR image</button>' : ""}${fld("UMS monthly fee (₹)","fee",umsFee(),'inputmode="numeric"')}<h2>Contact</h2>${fld("WhatsApp number","mob",cfg.wa,TEL)}<h2>App update</h2><small>This phone has version ${APP_VERSION}. Members on an older version than the number below see an Update button.</small>${fld("Newest version number","ver",cfg.ver || APP_VERSION,'inputmode="numeric"')}${fld("Update link","ulink",cfg.link,'type="url" autocapitalize="off" placeholder="https://"')}${err}<button class="btn">Save</button></form>`; }
 };
 
 // ---------- language ----------
 // Each line: English: [Bangla, Hindi]
 const WORDS = {
+  "Next event": ["পরের ইভেন্ট", "अगला इवेंट"],
+  "New version available": ["নতুন ভার্সন এসেছে", "नया वर्शन आ गया है"],
+  "Please update the app to keep everything working.": ["সব ঠিকমতো চলার জন্য অ্যাপটা আপডেট করুন।", "सब ठीक चले, इसके लिए ऐप अपडेट करें।"],
+  "Update now": ["আপডেট করুন", "अपडेट करें"],
+  "No place found with this name.": ["এই নামে কোনো জায়গা নেই।", "इस नाम की कोई जगह नहीं मिली।"],
+  "New places will be added soon.": ["নতুন জায়গা শীঘ্রই আসবে।", "नई जगहें जल्द जुड़ेंगी।"],
+  "Check my price and book": ["আমার দাম দেখে বুক করুন", "मेरा दाम देखें और बुक करें"],
+  "Book ticket": ["টিকিট কাটুন", "टिकट बुक करें"],
+  "Your price": ["আপনার দাম", "आपका दाम"],
+  "Spouse full name": ["স্বামী/স্ত্রীর পুরো নাম", "पति/पत्नी का पूरा नाम"],
+  "Copy": ["কপি", "कॉपी"],
+  "Copied": ["কপি হয়েছে", "कॉपी हुआ"],
+  "Pay with a UPI app": ["UPI অ্যাপ দিয়ে টাকা দিন", "UPI ऐप से पेमेंट करें"],
+  "After you pay, find the 12-digit UTR number in your UPI app and enter it below.": ["টাকা দেওয়ার পর UPI অ্যাপ থেকে ১২ সংখ্যার UTR নম্বরটা নিয়ে নিচে লিখুন।", "पेमेंट के बाद UPI ऐप से 12 अंकों का UTR नंबर लेकर नीचे लिखें।"],
+  "UTR number (12 digits)": ["UTR নম্বর (১২ সংখ্যা)", "UTR नंबर (12 अंक)"],
+  "Submit for checking": ["যাচাইয়ের জন্য জমা দিন", "जाँच के लिए भेजें"],
+  "The team checks your payment, then your QR ticket comes here.": ["টিম পেমেন্ট মিলিয়ে দেখার পর আপনার QR টিকিট এখানে আসবে।", "टीम पेमेंट जाँचेगी, फिर आपका QR टिकट यहाँ आएगा।"],
+  "Enter the 12-digit UTR number.": ["১২ সংখ্যার UTR নম্বর দিন।", "12 अंकों का UTR नंबर दें।"],
+  "Enter your spouse name.": ["স্বামী/স্ত্রীর নাম দিন।", "पति/पत्नी का नाम दें।"],
+  "This could not be booked. The UTR may already be used, or the price or your ticket limit has changed.": ["বুক করা গেল না। UTR আগে ব্যবহার হয়ে থাকতে পারে, বা দাম কিংবা আপনার টিকিটের সীমা বদলেছে।", "बुक नहीं हो सका। UTR पहले इस्तेमाल हुआ हो सकता है, या दाम या टिकट की सीमा बदली है।"],
+  "Confirmed": ["কনফার্ম", "कन्फ़र्म"],
+  "Checking payment": ["পেমেন্ট যাচাই চলছে", "पेमेंट की जाँच"],
+  "Payment not found": ["পেমেন্ট মেলেনি", "पेमेंट नहीं मिला"],
+  "Payment sent for checking": ["পেমেন্ট যাচাইয়ে গেছে", "पेमेंट जाँच में है"],
+  "Your ticket comes after the team confirms it.": ["টিম কনফার্ম করলে টিকিট আসবে।", "टीम के कन्फ़र्म करने पर टिकट आएगा।"],
+  "The team will confirm your recharge.": ["টিম আপনার রিচার্জ কনফার্ম করবে।", "टीम आपका रिचार्ज कन्फ़र्म करेगी।"],
+  "Your ticket shows here after your payment is confirmed.": ["পেমেন্ট কনফার্ম হলে টিকিট এখানে দেখাবে।", "पेमेंट कन्फ़र्म होने पर टिकट यहाँ दिखेगा।"],
+  "Your QR ticket comes here after the team checks your payment.": ["টিম পেমেন্ট মিলিয়ে দেখার পর QR টিকিট এখানে আসবে।", "टीम के पेमेंट जाँचने पर QR टिकट यहाँ आएगा।"],
+  "The team could not find this payment. Please check the UTR and book again.": ["টিম এই পেমেন্ট খুঁজে পায়নি। UTR দেখে আবার বুক করুন।", "टीम को यह पेमेंट नहीं मिला। UTR देखकर फिर से बुक करें।"],
+  "Book again": ["আবার বুক করুন", "फिर से बुक करें"],
+  "View tickets": ["টিকিট দেখুন", "टिकट देखें"],
+  "Amount": ["টাকা", "रकम"],
+  "Paid": ["দেওয়া হয়েছে", "भुगतान हुआ"],
+  "Due": ["বাকি", "बाकी"],
+  "Overdue": ["সময় পেরিয়েছে", "समय निकल गया"],
+  "Booked by": ["যিনি কেটেছেন", "बुक करने वाले"],
+  "Already used": ["ব্যবহার হয়ে গেছে", "इस्तेमाल हो चुका"],
+  "Monthly recharge": ["মাসিক রিচার্জ", "मासिक रिचार्ज"],
+  "Universal Recharge (UMS)": ["ইউনিভার্সাল রিচার্জ (UMS)", "यूनिवर्सल रिचार्ज (UMS)"],
+  "View the recharge and pay your monthly fee.": ["রিচার্জ দেখুন, মাসের ফি দিন।", "रिचार्ज देखें और महीने की फ़ीस दें।"],
+  "Pay by the 10th": ["১০ তারিখের মধ্যে দিন", "10 तारीख तक दें"],
+  "Recharge needed first": ["আগে রিচার্জ করতে হবে", "पहले रिचार्ज ज़रूरी है"],
+  "Complete this month's UMS to book this ticket.": ["এই টিকিট কাটতে এই মাসের UMS করুন।", "यह टिकट बुक करने के लिए इस महीने का UMS करें।"],
+  "Go to recharge": ["রিচার্জে যান", "रिचार्ज पर जाएँ"],
+  "Your recharge is being checked": ["আপনার রিচার্জ যাচাই হচ্ছে", "आपके रिचार्ज की जाँच हो रही है"],
+  "You can book after the team confirms it.": ["টিম কনফার্ম করলে বুক করতে পারবেন।", "टीम के कन्फ़र्म करने पर बुक कर सकेंगे।"],
+  "The team is checking your payment.": ["টিম আপনার পেমেন্ট মিলিয়ে দেখছে।", "टीम आपका पेमेंट जाँच रही है।"],
+  "Payment opens soon": ["পেমেন্ট শীঘ্রই শুরু", "पेमेंट जल्द शुरू होगा"],
+  "Not needed for your level": ["আপনার লেভেলে লাগবে না", "आपके लेवल के लिए ज़रूरी नहीं"],
+  "Ticket confirmed": ["টিকিট কনফার্ম", "टिकट कन्फ़र्म"],
+  "Recharge confirmed": ["রিচার্জ কনফার্ম", "रिचार्ज कन्फ़र्म"],
+  "Monthly recharge overdue": ["মাসিক রিচার্জ বাকি", "मासिक रिचार्ज बाकी"],
+  "The 10th has passed. Please complete your UMS recharge.": ["১০ তারিখ পেরিয়ে গেছে। UMS রিচার্জ করে নিন।", "10 तारीख निकल गई है। कृपया UMS रिचार्ज करें।"],
+  "You already have all your tickets": ["আপনার সব টিকিট কাটা হয়ে গেছে", "आपके सभी टिकट हो चुके हैं"],
+  "Ticket": ["টিকিট", "टिकट"],
   "Create account": ["অ্যাকাউন্ট খুলুন", "अकाउंट बनाएँ"],
   "Sign in": ["সাইন ইন", "साइन इन"],
   "Start with your Herbalife ID": ["আগে আপনার Herbalife ID দিন", "पहले अपनी Herbalife ID दें"],
@@ -333,7 +469,7 @@ const WORDS = {
 const tl = r => { const at = ["bn","hi"].indexOf(lang); if (at < 0 || !r) return; const w = document.createTreeWalker(r,4); let n; while (n = w.nextNode()) { const k = n.data.trim(), t = Object.hasOwn(WORDS,k) && WORDS[k][at]; if (t) n.data = n.data.replace(k,t); } };
 
 // ---------- navigation ----------
-const ADMIN = /^a(dmin|ev|e|vc|lsd|pl|mb|up|ms|tm|set)$/;
+const ADMIN = /^a(dmin|ev|e|vc|lsd|pl|mb|up|ms|tm|set|py|sl|gt)$/;
 const TABS = [["home","Home","home"],["events","Events","cal"],["tickets","Tickets","tk"],["me","Profile","me"]];
 const draw = keep => {
   const i = v.indexOf(":"), k = i < 0 ? v : v.slice(0,i), a = i < 0 ? "" : v.slice(i+1), y = $("view").scrollTop, out = AUTH.includes(k);
@@ -349,7 +485,7 @@ const draw = keep => {
 };
 // New data must not wipe what someone is typing
 const refresh = () => { if (!$("view").querySelector("form,textarea,#ls")) draw(true); };
-const go = x => { if (x === v) return; hist.push(v); history.pushState({},""); v = x; if (x === "admin") count(); if (x === "amb") person = null; draw(); };
+const go = x => { if (x === v) return; hist.push(v); history.pushState({},""); v = x; if (x === "admin") count(); if (x === "amb") person = null; if (x.startsWith("bk:")) { book = {q:1,g:[]}; seat = 0; loadSeat(x.slice(3)); } if (x === "ums") book = {q:1,g:[]}; if (x === "apy") book = {q:1,g:[]}; if (x.startsWith("asl:")) loadSales(x.slice(4)); draw(); };
 const tab = x => { hist = []; v = x; draw(); };
 const back = () => hist.length ? history.back() : tab(me ? "home" : "welcome");
 addEventListener("popstate", () => { if (hist.length) { v = hist.pop(); draw(); } else if (me ? v !== "home" : v !== "welcome") tab(me ? "home" : "welcome"); else history.back(); });
@@ -362,7 +498,7 @@ const why = e => { const c = String(e?.code || ""); console.error(e);
   return c.includes("email-already-in-use") ? "This mobile number already has an account." : /invalid-credential|wrong-password|user-not-found/.test(c) ? "Mobile number or password is not right." : /network|unavailable/.test(c) ? "No internet. Please try again." : c.includes("too-many-requests") ? "Too many tries. Please wait a few minutes." : c.includes("operation-not-allowed") ? "Email/Password is not turned on in Firebase." : c.includes("api-key") ? "The Firebase key is not right." : c.includes("permission-denied") ? "You do not have permission for this." : "Something went wrong. Please try again."; };
 
 // ---------- live data ----------
-const stop = () => { subs.forEach(u => u()); subs = []; me = null; admin = false; E = []; notices = []; volume = null; admins = []; counts = null; person = null; };
+const stop = () => { subs.forEach(u => u()); subs = []; me = null; admin = false; E = []; notices = []; orders = []; waiting = []; umsPaid = null; sales = null; volume = null; admins = []; counts = null; person = null; };
 const listen = (ref,fn) => subs.push(onSnapshot(ref,fn,e => console.error(e)));
 const rows = q => q.docs.map(d => ({...d.data(),id:d.id}));
 const count = async () => { try { const r = await Promise.all(["members","users"].map(c => getCountFromServer(collection(db,c)))); counts = r.map(x => x.data().count); refresh(); } catch (e) { console.error(e); } };
@@ -379,14 +515,21 @@ const enter = async user => {
   listen(query(collection(db,"notices"),orderBy("at","desc"),limit(30)), q => { notices = rows(q); refresh(); });
   listen(doc(db,"settings","app"), d => { cfg = d.data() || {}; refresh(); });
   listen(doc(db,"volumes",me.id), d => { volume = d.exists() ? d.data() : null; refresh(); });
+  listen(query(collection(db,"orders"),where("uid","==",user.uid)), q => { orders = rows(q).sort((a,b) => secs(b.at) - secs(a.at)); refresh(); });
+  if (umsNeeded()) listen(doc(db,"ums",user.uid + "_" + month()), d => { umsPaid = d.exists() ? d.data() : null; refresh(); });
   let adminList = false;
-  listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); } refresh(); });
+  listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); listen(query(collection(db,"orders"),where("st","==","wait"),limit(200)), q => { waiting = rows(q).sort((a,b) => secs(a.at) - secs(b.at)); refresh(); }); } refresh(); });
   if (me.lang !== lang) updateDoc(ref,{lang}).catch(console.error);
   tab("home");
 };
 const splash = new Promise(r => setTimeout(r,1500));
 onAuthStateChanged(auth, async u => { await splash; started = true; if (joining) return; if (!u) { const was = me; stop(); if (was || v === "splash") tab("welcome"); return; } if (me && myUid === u.uid) return; try { await enter(u); } catch (e) { stop(); tab("welcome"); pop(why(e)); } });
 setTimeout(() => { if (!started && v === "splash") pop("Connecting","Please check your internet."); },9000);
+
+const loadSeat = async id => { try { const d = await getDoc(doc(db,"seats",auth.currentUser.uid + "_" + id + "-" + (E.find(e => e.id === id)?.ed || ""))); const n = d.exists() ? d.data().q : 0; if (n && v === "bk:"+id) { seat = n; keepTyped(); draw(true); } } catch (e) { console.error(e); } };
+const loadSales = async id => { sales = null; try { const q = await getDocs(query(collection(db,"orders"),where("e","==",id),where("st","==","ok"))); sales = {id,a:rows(q).filter(o => same(o,E.find(e => e.id === id) || {id})).sort((a,b) => a.name.localeCompare(b.name))}; if (v === "asl:"+id) draw(true); } catch (e) { say(why(e)); } };
+// Keep what was typed when the ticket count changes
+const keepTyped = () => document.querySelectorAll("[data-keep]").forEach(i => { if (i.id === "utr") book.utr = i.value; else book.g[+i.id.slice(1)] = i.value; });
 
 // ---------- saving ----------
 const batched = async items => { for (let i = 0; i < items.length; i += 400) { const b = writeBatch(db); items.slice(i,i+400).forEach(([c,id,data]) => b.set(doc(db,c,id),data,{merge:true})); await b.commit(); } };
@@ -395,7 +538,28 @@ const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slic
 const placeDoc = o => { const b = lsd() || {}; return {g:"lsd",n:"LSD " + o.pl,x:b.x || "",pr:b.pr || [],u:!!b.u,c:b.c || RULES[0],max:b.max ?? 0,pm:"upi",q:"",...o}; };
 const newPass = () => $("p1").value.length < 8 ? "Use at least 8 characters for the password." : $("p1").value !== $("p2").value ? "The two passwords do not match." : "";
 
+const placeOrder = async (o,slot) => {
+  const utr = val("utr"); if (!/^\d{12}$/.test(utr)) return say("Enter the 12-digit UTR number."); if (!navigator.onLine) return say("No internet. Please try again.");
+  const id = orderId(), uid = auth.currentUser.uid, key = uid + "_" + slot, old = await getDoc(doc(db,"seats",key)), b = writeBatch(db);
+  b.set(doc(db,"orders",id),{...o,uid,hid:me.id,name:me.name,m:me.m,level:me.level,total:o.p*o.q,utr,st:"wait",at:serverTimestamp()});
+  b.set(doc(db,"seats",key),{q:(old.exists() ? old.data().q : 0) + o.q,last:id}); b.set(doc(db,"utrs",utr),{o:id,uid});
+  try { await b.commit(); } catch (e) { if (String(e.code).includes("permission-denied")) return say("This could not be booked. The UTR may already be used, or the price or your ticket limit has changed."); throw e; }
+  return id;
+};
 const F = {
+async fBook(form) {
+  const e = E.find(x => x.id === form.dataset.id); keepTyped(); const self = !orders.some(o => same(o,e) && o.st !== "bad"), extra = self ? book.q-1 : book.q, g = Array.from({length:extra},(_,i) => (book.g[i] || "").trim());
+  if (e.max === 2 && g.some(x => !x)) return say("Enter your spouse name.");
+  const id = await placeOrder({e:e.id,en:e.n,d:e.d,t:e.t,ven:e.ven || "",q:book.q,p:priceOf(e),ed:e.ed || "",names:[...(self ? [me.name] : []),...g.map(x => (x || "Guest of " + me.name).slice(0,80))]},e.id + "-" + (e.ed || ""));
+  if (id) { tab("tickets"); pop("Payment sent for checking","Your ticket comes after the team confirms it."); }
+},
+async fUms() { const id = await placeOrder({e:"ums",en:"UMS " + monthName(),mo:month(),ed:"",d:"",t:"",ven:"",q:1,p:umsFee(),names:[me.name]},"ums-" + month()); if (id) { back(); pop("Payment sent for checking","The team will confirm your recharge."); } },
+async fGate() {
+  const m = val("gc").toUpperCase().match(/^(?:FI-)?([A-Z0-9]{8})-(\d{1,2})$/), out = (ok,h,a="",b="") => { $("res").innerHTML = `<div class="row"><div><span class="pill ${ok ? "ok" : "bad"}">${h}</span><h2 style="margin-top:8px">${esc(a)}</h2><small>${esc(b)}</small></div></div>`; };
+  if (!m) return out(0,"Not valid","This is not a ticket code"); const d = await getDoc(doc(db,"orders",m[1])), o = d.exists() && d.data(), i = m[2]-1;
+  if (!o || o.st !== "ok" || o.e === "ums" || !o.names[i]) return out(0,"Not valid","No confirmed ticket has this code"); if (!E.some(e => same(o,e))) return out(0,"Old ticket",o.names[i],o.en + " · " + dt(o.d)); if (o.used?.[i]) return out(0,"Already used",o.names[i],o.en);
+  await updateDoc(doc(db,"orders",m[1]),{used:{...o.used,[i]:Date.now()}}); $("gc").value = ""; out(1,"Let them in",o.names[i],o.en + " · " + dt(live(o).d));
+},
 async fUp1() { const id = cleanId($("hid").value); if (id.length < 4) return say("Enter your Herbalife ID."); f.id = id; const d = await getDoc(doc(db,"members",id)); found = d.exists() ? d.data() : null; go("up2"); },
 async fUp2() {
   const m = digits($("mob").value), email = val("eml"), name = found ? found.name : val("nm"), level = found ? found.level : $("lv").value;
@@ -418,13 +582,14 @@ async fBmi() { const h = +$("ht").value, w = +$("wt").value; if (!(h >= 100 && h
 async fEv(form) {
   const id = form.dataset.id, old = E.find(e => e.id === id), n = val("en"), d = $("ed").value, t = val("et"), upi = val("ei"), pr = LEVELS.map((l,i) => Math.round(+$("p-"+i).value.replace(/,/g,"")) || 0);
   if (!n || (id !== "lsd" && (!d || !t))) return say("Enter the name, date and time."); if (pr.some(p => p <= 0)) return say("Enter a price for every level."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID.");
-  const data = {n,d,t,ven:val("ev"),x:val("ex"),upi,q:qr,pr,u:$("eu").checked,c:$("ec").value,max:Math.max(0,Math.floor(+$("emx").value) || 0),pm:id === "lsd" || upi || qr ? "upi" : "team"}, key = old ? id : newId("n");
+  const data = {n,d,t,ven:val("ev"),x:val("ex"),upi,q:qr,pr,ed:edition(old),u:$("eu").checked,c:$("ec").value,max:Math.max(0,Math.floor(+$("emx").value) || 0),pm:id === "lsd" || upi || qr ? "upi" : "team"}, key = old ? id : newId("n");
   await batched([["events",key,data],...(id === "lsd" ? E.filter(e => e.g).map(e => ["events",e.id,{pr,u:data.u,c:data.c,max:data.max,x:data.x}]) : [])]);
   if (id !== "lsd") { if (!old || !isOn(old)) await notify("Tickets open: " + n,dt(d) + ", " + t); else if (old.d !== d || old.t !== t) await notify("Date changed: " + n,"Now " + dt(d) + ", " + t); }
   back(); pop("Event saved",n);
 },
 async fVac() { const n = val("vn"), link = val("vl"), had = vac()?.link; if (!n) return say("Enter a name."); if (link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return say("The link must start with https://"); await batched([["events","vac",{n,link,vac:true}]]); if (link && !had) await notify(n + " registration is open","Tap it on the home page to register."); back(); pop("Vacation saved",n); },
-async fPl(form) { const id = form.dataset.id, old = E.find(e => e.id === id), pl = val("lp"), d = $("ed").value, t = val("et"), upi = val("ei"); if (!pl || !d || !t) return say("Enter the place, date and time."); if (!okUpi(upi)) return say("Enter a valid UPI ID."); const o = {pl,n:"LSD " + pl,d,t,ven:val("ev"),upi,q:qr}; await batched([["events",old ? id : newId("l"),old ? o : placeDoc(o)]]); back(); pop("Place saved",pl); },
+async fPl(form) { const id = form.dataset.id, old = E.find(e => e.id === id), pl = val("lp"), d = $("ed").value, t = val("et"), upi = val("ei"); if (!pl) return say("Enter the place."); if (d && !t) return say("Enter the time."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID."); if (d && !canPay(upi,qr)) return say("Enter a UPI ID, or set one for all LSD places first."); const o = {ed:edition(old),pl,n:"LSD " + pl,d,t,ven:val("ev"),upi,q:qr}; await batched([["events",old ? id : newId("l"),old ? o : placeDoc(o)]]); back(); pop("Place saved",pl); },
+async fQuick() { const pl = val("qp"); if (!pl) return pop("Enter the place name"); if (places().some(e => norm(e.pl) === norm(pl))) return pop("This place is already here",pl); await batched([["events",newId("l"),placeDoc({pl,d:"",t:"9:00 AM",ven:"",upi:"",ed:""})]]); draw(true); $("qp").focus(); pop("Box added",pl); },
 async fFind() {
   const q = $("fq").value, m = digits(q), id = cleanId(q), find = async (k,x) => { const d = (await getDocs(query(collection(db,"users"),where(k,"==",x)))).docs[0]; return d && {...d.data(),uid:d.id}; };
   person = (okMobile(m) && await find("m",m)) || (id && await find("id",id)) || null;
@@ -433,7 +598,7 @@ async fFind() {
 },
 async fMsg() { const t = val("mh"), b = val("mb"), to = $("mt").value; if (!t || !b) return say("Enter a title and message."); await notify(t,b,to); back(); pop("Message sent","To: " + to); },
 async fAdm() { const m = digits($("mob").value); if (!okMobile(m)) return say("Enter a valid 10-digit mobile number."); const u = (await getDocs(query(collection(db,"users"),where("m","==",m)))).docs[0]; if (!u) return say("No account uses this number."); if (admins.length > 5) return say("You have already added 5 people."); await setDoc(doc(db,"admins",u.id),{name:u.data().name,m}); draw(); pop("Admin added",u.data().name); },
-async fSet() { const m = digits($("mob").value); if (m && !okMobile(m)) return say("Enter a valid 10-digit mobile number."); await setDoc(doc(db,"settings","app"),{wa:m},{merge:true}); back(); pop("Settings saved"); },
+async fSet() { const m = digits($("mob").value), upi = val("ei"), ums = Math.round(+val("fee").replace(/,/g,"")); if (m && !okMobile(m)) return say("Enter a valid 10-digit mobile number."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID."); if (!(ums > 0)) return say("Enter the UMS fee."); const ver = Math.floor(+val("ver")) || APP_VERSION, link = val("ulink"); if (link && !/^https:\/\/\S+\.\S+$/.test(link)) return say("The link must start with https://"); await setDoc(doc(db,"settings","app"),{wa:m,upi,q:qr,ums,ver,link},{merge:true}); back(); pop("Settings saved"); },
 async fNo() {}
 };
 
@@ -445,7 +610,8 @@ const loadList = async k => {
   let a; try { a = await readRows(k); } catch (e) { console.error(e); return say("This file could not be read. Try saving it as CSV."); }
   a = a.map(r => Array.from(r,c => c instanceof Date ? c : String(c ?? "").trim())).filter(r => r.some(Boolean)); if (!a.length) return say("No rows found.");
   const out = []; let bad = 0;
-  if (k === "p") a.forEach((r,i) => { const [pl,d0,t0,ven="",upi=""] = r, d = isoDate(d0), t = t0 instanceof Date ? t0.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : t0; if (!i && !d && /place/i.test(pl)) return; if (!pl || !d || d < today() || !t || !okUpi(upi)) return bad++; out.push(["events",newId("l"+i),placeDoc({pl,d,t,ven,upi})]); });
+  if (k === "p") a.forEach((r,i) => { const [pl,d0,t0,ven="",upi=""] = r, d = isoDate(d0), t = t0 instanceof Date ? t0.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : t0; if (!i && !d && /place/i.test(pl)) return; const old = E.find(e => e.g && norm(e.pl) === norm(pl || "")), pay = upi || old?.upi || "", time = t || old?.t || ""; if (!pl || (d0 && (!d || d < today() || !time || !canPay(pay,old?.q))) || (upi && !okUpi(upi))) return bad++;
+    const o = {pl,n:"LSD " + pl,t:time,ven:ven || old?.ven || "",upi:pay,...(d ? {d,ed:edition(old)} : old ? {} : {d:"",ed:""})}; out.push(["events",old ? old.id : newId("l"+i),old ? o : placeDoc(o)]); });
   else {
     let c = [0,1,2]; const h = a[0].map(norm), at = q => h.findIndex(x => q.test(x)), hd = at(/^id|id$/);
     if (hd >= 0 && !/\d/.test(a[0][hd])) { c = k === "m" ? [hd,at(/name/),at(/level|team/)] : [hd,at(/vol|point/),at(/need|target/)]; a.shift(); if (c[1] < 0 || (k === "m" && c[2] < 0)) return say("Some columns are missing."); }
@@ -457,8 +623,11 @@ const loadList = async k => {
   await batched(out); draw(); pop(`${num(out.length)} saved`, bad ? `${num(bad)} rows skipped. Check their ID, level, date or UPI ID.` : "All rows are in.");
 };
 const DO = {
+  async confirm(id) { const o = waiting.find(o => o.id === id), b = writeBatch(db); if (!o) return; b.update(doc(db,"orders",id),{st:"ok",done:serverTimestamp(),by:me.name}); if (o.e === "ums") b.set(doc(db,"ums",o.uid + "_" + o.mo),{o:id}); await b.commit(); pop("Confirmed",o.name + ", " + o.en); },
+  async refuse(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again"; return; } const o = waiting.find(o => o.id === id), w = writeBatch(db); if (!o) return; w.update(doc(db,"orders",id),{st:"bad",done:serverTimestamp(),by:me.name}); w.update(doc(db,"seats",o.uid + "_" + (o.e === "ums" ? "ums-" + o.mo : o.e + "-" + (o.ed || ""))),{q:increment(-o.q)}); w.delete(doc(db,"utrs",o.utr)); await w.commit(); pop("Marked as not found",o.name); },
+  async noqr(x,b) { qr = ""; $("qrs").innerHTML = ""; b.remove(); },
   load: loadList,
-  async del(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to remove"; return; } await deleteDoc(doc(db,"events",id)); back(); pop("Removed"); },
+  async del(id,b) { if ((await getDocs(query(collection(db,"orders"),where("e","==",id),limit(1)))).docs.length) return say("Tickets are already booked here, so it cannot be removed."); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to remove"; return; } await deleteDoc(doc(db,"events",id)); back(); pop("Removed"); },
   async rmadmin(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again"; return; } await deleteDoc(doc(db,"admins",id)); },
   async level() { const level = $("pl").value, p = person; await batched([["members",p.id,{name:p.name,level}],...(p.uid ? [["users",p.uid,{level,ok:true}]] : [])]); person = {...p,level}; draw(); pop("Level saved",p.name); }
 };
@@ -471,11 +640,13 @@ $("app").addEventListener("click", ev => {
   else if (d.eye) { const i = $(d.eye), h = i.type === "password"; i.type = h ? "text" : "password"; b.textContent = h ? "Hide" : "Show"; tl(b); }
   else if (d.lang) { lang = d.lang; store("lang",lang); draw(true); if (me) updateDoc(doc(db,"users",auth.currentUser.uid),{lang}).catch(console.error); }
   else if (d.act === "out") busy(b, () => signOut(auth));
+  else if (d.q) { keepTyped(); book.q += +d.q; draw(true); }
+  else if (d.copy) { const done = () => { b.textContent = "Copied"; }; navigator.clipboard?.writeText(d.copy).then(done).catch(() => pop("UPI ID",d.copy)); }
   else if (d.do) busy(b, () => DO[d.do](d.x,b));
 });
 $("app").addEventListener("submit", ev => { ev.preventDefault(); const form = ev.target, id = form.getAttribute("id"); if (F[id]) busy(form.querySelector("button.btn:not([type=button])"), () => F[id](form)); });
-$("app").addEventListener("input", ev => { const t = ev.target; if (t.id === "ls") { const q = t.value.trim().toLowerCase(); let n = 0; document.querySelectorAll("#ll .ev").forEach(b => { const y = b.dataset.s.includes(q); b.hidden = !y; n += y; }); $("ln").hidden = !!n; } else if ($("err")?.textContent) say(""); });
-$("app").addEventListener("change", ev => { const t = ev.target; if (t.id !== "eq" || !t.files[0]) return; const im = new Image, u = URL.createObjectURL(t.files[0]); im.onload = () => { const k = Math.min(1,700/Math.max(im.width,im.height)), c = document.createElement("canvas"); c.width = im.width*k; c.height = im.height*k; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); qr = c.toDataURL("image/jpeg",.88); URL.revokeObjectURL(u); $("qrs").innerHTML = `<img class="uqr" src="${qr}" alt="Chosen QR code">`; }; im.onerror = () => say("This image could not be opened."); im.src = u; });
+$("app").addEventListener("input", ev => { const t = ev.target; if (t.id === "ls") { const q = t.value.trim().toLowerCase(); let n = 0; document.querySelectorAll("#ll [data-s]").forEach(b => { const y = b.dataset.s.includes(q); b.hidden = !y; n += y; }); $("ln").hidden = !!n; } else if ($("err")?.textContent) say(""); });
+$("app").addEventListener("change", ev => { const t = ev.target; if (t.id === "only") { book.only = t.value; draw(true); return; } if (t.id !== "eq" || !t.files[0]) return; const im = new Image, u = URL.createObjectURL(t.files[0]); im.onload = () => { const k = Math.min(1,700/Math.max(im.width,im.height)), c = document.createElement("canvas"); c.width = im.width*k; c.height = im.height*k; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); qr = c.toDataURL("image/jpeg",.88); URL.revokeObjectURL(u); $("qrs").innerHTML = `<img class="uqr" src="${qr}" alt="Chosen QR code">`; }; im.onerror = () => say("This image could not be opened."); im.src = u; });
 draw();
 </script>
 </body></html>
