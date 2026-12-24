@@ -40,7 +40,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 .fnd{background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:16px;display:grid;gap:4px}.fnd .pill,.who .pill{justify-self:start}
 .chip{display:flex;align-items:center;gap:8px;border:1px solid #6b6c62;border-radius:30px;padding:5px 14px 5px 6px;height:44px;font-size:15px;max-width:130px}.chip b{width:30px;height:30px;border-radius:50%;background:var(--ivory);color:#000;display:grid;place-items:center;flex:none}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lang{height:44px;border:1px solid #6b6c62;border-radius:14px;padding:0 12px;font-weight:600;font-size:15px;flex:none}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px 10px;box-shadow:0 5px 16px #0b0b0a0d}.sec>p{color:var(--mute);margin-top:4px}.li{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:12px 2px}.li+.li{border-top:1px solid var(--line)}.li div{flex:1}.li svg{width:20px;height:20px;transform:scaleX(-1);flex:none}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px 10px;box-shadow:0 5px 16px #0b0b0a0d}.sec>p{color:var(--mute);margin-top:4px}.li{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:12px 2px}.li+.li{border-top:1px solid var(--line)}.li div{flex:1}a.li{text-decoration:none;color:inherit}.tl{color:inherit;font-weight:600;text-underline-offset:3px}.li svg{width:20px;height:20px;transform:scaleX(-1);flex:none}
 .who{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;padding-bottom:16px}.who>b{width:76px;height:76px;border-radius:50%;background:#000;color:var(--ivory);display:grid;place-items:center;font-weight:700;font-size:30px}.who div{display:grid;gap:4px}
 label{display:grid;gap:6px;font-weight:500;font-size:15px}
 .art{display:block;width:100%}
@@ -89,6 +89,10 @@ input[type=file]{height:auto;padding:12px;font-size:14px}
 button:disabled{opacity:.55}form.pad[hidden]{display:none}
 </style></head><body>
 <div id="app"><main id="view"></main><nav id="tabs" aria-label="Main" hidden></nav><div id="push" role="status"></div></div>
+<script>
+// If the app code could not load, say so instead of staying on a blank screen
+setTimeout(() => { if (window.appReady) return; document.getElementById("view").innerHTML = '<div class="wel" style="min-height:100%"><div class="l"><img src="logo.png" alt="Fitness Ideas logo"><h1>Fitness Ideas</h1><p class="sub">No internet connection</p></div><div class="a"><button class="btn g" onclick="location.reload()">Try again</button></div></div>'; },9000);
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,deleteUser,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -113,7 +117,11 @@ const STARTER = [
   {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
 ];
 
-const APP_VERSION = 8; // raise by 1 with every new app version
+const APP_VERSION = 9; // raise by 1 with every new app version
+
+const PLAY_BUILD = false; // the Play Store build turns this on. A Play app may only send people to Google Play for updates.
+const SITE = "https://fitnessideassatc-a11y.github.io/fitness-ideas/";
+const MAIL = ""; // support email, shown to people who cannot sign in
 
 // ---------- helpers ----------
 const $ = i => document.getElementById(i);
@@ -131,6 +139,7 @@ const PATHS = {card:"M3 6h18v13H3zM3 10h18",home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z"
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 
 // ---------- state ----------
+let wantDelete = new URLSearchParams(location.search).has("delete"); // opened from the account deletion web page
 let v = "splash", hist = [], f = {}, lang = ["en","bn","hi"].includes(store("lang")) ? store("lang") : "en";
 let myUid = "", me = null, admin = false, joining = false, found = null, qr = "", subs = [], started = false;
 let umsRep = null, sold = {}, acc = null, accMonth = "", newest = [];
@@ -219,7 +228,7 @@ const authPage = (t,p,id,b) => `<div class="auth"><div class="hd"><button class=
 const card = (l,go="") => `<div class="row"><div><h3>${l}</h3>${go ? `<small>${go}</small>` : ""}</div></div>`;
 const ext = e => `href="${esc(e.link)}" target="_blank" rel="noopener"`;
 const face = (e,k="") => { const on = isOn(e); return `${k ? `<em>${k}</em>` : ""}<b>${esc(e.n)}</b>${on && !e.vac ? `<span class="when">${e.id === "lsd" ? openPlaces().length + (openPlaces().length === 1 ? " place" : " places") + " open" : dt(e.d) + (e.t ? ", " + esc(e.t) : "")}</span>` : ""}<i>${e.vac ? (on ? "Register now" : "Registration opens soon") : on ? "Tickets open" : "Coming soon"}</i>`; };
-const updateCard = () => cfg.ver > APP_VERSION && /^https:\/\//.test(cfg.link || "") ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>New version available</h2><p>Please update the app to keep everything working.</p><a class="btn" href="${esc(cfg.link)}" target="_blank" rel="noopener">Update now</a></section>` : "";
+const updateCard = () => cfg.ver > APP_VERSION && (PLAY_BUILD ? /^https:\/\/play\.google\.com\// : /^https:\/\//).test(cfg.link || "") ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>New version available</h2><p>Please update the app to keep everything working.</p><a class="btn" href="${esc(cfg.link)}" target="_blank" rel="noopener">Update now</a></section>` : "";
 const poster = (e,k) => e.vac && e.link ? `<a class="po" ${ext(e)}>${face(e,k)}</a>` : `<button class="po${isOn(e) ? "" : " off"}" data-go="e:${esc(e.id)}">${face(e,k)}</button>`;
 const placeBox = e => `<button class="po${isOn(e) ? "" : " off"}" data-go="e:${esc(e.id)}" data-s="${esc((e.pl + " " + (e.ven || "")).toLowerCase())}"><b>${esc(e.pl)}</b>${isOn(e) ? `<span class="when">${dt(e.d,{day:"numeric",month:"short",weekday:"short"})}, ${esc(e.t)}</span>` : ""}<i>${isOn(e) ? "Tickets open" : "Coming soon"}</i></button>`;
 const line = (id,h,m,a,b,find="",on=true) => `<button class="ev${on ? "" : " off"}" data-go="e:${esc(id)}" data-s="${esc(find)}"><span class="dy"><b>${a}</b><span>${b}</span></span><div><h3>${esc(h)}</h3><small>${m}</small></div></button>`;
@@ -235,12 +244,12 @@ const qrBox = () => `<div id="qrs">${qr ? `<img class="uqr" src="${esc(qr)}" alt
 const V = {
 splash: () => `<div class="wel spl"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div></div>`,
 welcome: () => `<div class="wel"><div class="l">${logo}<h1>Fitness Ideas</h1><p class="sub">Slim and Trim Community</p></div><div class="a"><p class="c">Choose your language</p>${langPick()}<button class="btn g" data-go="up1">Create account</button><button class="btn o" data-go="signin">Sign in</button></div></div>`,
-up1: () => authPage("Create account","Start with your Herbalife ID","fUp1", fld("Herbalife ID","hid",f.id,'autocomplete="off" autocapitalize="characters"') + err + '<button class="btn">Continue</button><button type="button" class="lnk" data-go="signin">I already have an account</button>'),
+up1: () => authPage("Create account","Start with your Member ID","fUp1", fld("Member ID","hid",f.id,'autocomplete="off" autocapitalize="characters"') + err + '<button class="btn">Continue</button><button type="button" class="lnk" data-go="signin">I already have an account</button>'),
 up2: () => authPage(found ? "We found you" : "Your details", found ? "Check your name and level" : "This ID is not on our list yet", "fUp2",
   (found ? `<div class="fnd"><small>${esc(f.id)}</small><h2>${esc(found.name)}</h2><span class="pill">${esc(found.level)}</span></div>` : fld("Full name","nm","",'autocomplete="name"') + pick("Level","lv",["Choose your level",...LEVELS])) +
-  fld("Mobile number","mob","",TEL) + fld("Email (optional)","eml","",'type="email" autocomplete="email"') + pw("Create password","p1") + pw("Confirm password","p2") + err + '<button class="btn">Create account</button>'),
+  fld("Mobile number","mob","",TEL) + fld("Email (optional)","eml","",'type="email" autocomplete="email"') + pw("Create password","p1") + pw("Confirm password","p2") + '<small><span>For adults aged 18 and over. By creating an account you agree to the</span> <a class="tl" href="' + SITE + 'privacy.html" target="_blank" rel="noopener">Privacy Policy</a></small>' + err + '<button class="btn">Create account</button>'),
 signin: () => authPage("Sign in","Welcome back to Fitness Ideas","fIn", fld("Mobile number","mob","",TEL) + pw("Password","p1","current-password") + err + '<button class="btn">Sign in</button><button type="button" class="lnk" data-go="forgot">Forgot password?</button>'),
-forgot: () => authPage("Forgot password","Sign in with OTP is coming soon","fNo", '<p>Please contact your organizer for now.</p><button type="button" class="btn" data-back>Go back</button>'),
+forgot: () => authPage("Forgot password","Your organizer can help","fNo", '<p>Tell your organizer your Member ID and mobile number. They clear the old account, then you create it again with a new password.</p>' + (MAIL ? `<a class="btn o" href="mailto:${MAIL}?subject=Forgot%20password">Email us</a>` : "") + '<button type="button" class="btn" data-back>Go back</button>'),
 home: () => `<header class="top dark"><span class="mark" aria-hidden="true"></span><div style="flex:1"><small style="display:block;font-size:13px">Welcome back</small><span style="display:block;font-size:15px;font-weight:600">${esc(me.name)}</span></div><button class="ic" data-go="notes" aria-label="Notifications">${ic("bell")}${myNotices()[0] && myNotices()[0].id !== store("seen") ? '<i class="dot"></i>' : ""}</button></header>
 <div class="pad">${updateCard()}${nextUp() ? `<div class="big">${poster(nextUp(),nextUp().vac ? "Vacation" : "Next event")}</div>` : ""}
 ${volume ? `<button class="row dark" data-go="volume" style="display:block;border:0"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><h3>Requalify</h3><span>${num(Math.max(0,volume.n-volume.v))} points to go</span></div><div class="bar"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div></button>` : ""}
@@ -249,12 +258,12 @@ ${umsNeeded() ? row("card","View Monthly Universal Membership Recharge",(umsPaid
 events: () => top("Events",0) + `<div class="pad">${bigVac()}${list()}</div>`,
 tickets: () => { const a = orders.filter(o => o.e !== "ums"); return top("My tickets",0) + `<div class="pad">${a.map(o => row("tk",esc(o.en),`${dt(live(o).d)} · ${o.q} ${o.q === 1 ? "ticket" : "tickets"}`,"tk:"+o.id,pill(o))).join("") || `<div class="c" style="padding:48px 12px;display:grid;gap:14px"><h2>No tickets yet</h2><p class="m">Your ticket shows here after your payment is confirmed.</p><button class="btn" data-tab="events">Browse events</button></div>`}</div>`; },
 tk: id => { const o = orders.find(o => o.id === id); if (!o) return top("Ticket") + '<div class="pad"></div>'; const e = live(o);
-  return top(o.q > 1 ? "Tickets" : "Ticket") + `<div class="pad">${o.st === "ok" ? o.names.map((n,i) => `<article class="tk"><div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><div class="b"><h1>${esc(n)}</h1>${dl([["Date",dt(e.d)],["Time",e.t],["Venue",e.ven || "To be announced"],...(i ? [["Booked by",o.name]] : [["Level",o.level]]),["Herbalife ID",o.hid],["Paid",rs(o.p)]])}</div><hr><div class="b c">${qrSvg(code(o,i))}<strong>${code(o,i)}</strong>${o.used?.[i] ? '<span class="pill bad" style="justify-self:center">Already used</span>' : ""}</div></article>`).join("") : `<div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><span>${pill(o)}</span>${dl([["Tickets",o.q],["Amount",rs(o.total)],["UTR",o.utr]])}<p>${o.st === "wait" ? "Your QR ticket comes here after the team checks your payment." : "The team could not find this payment. Please check the UTR and book again."}</p>${o.st === "bad" ? `<button class="btn" data-go="bk:${esc(o.e)}">Book again</button>` : ""}`}</div>`; },
+  return top(o.q > 1 ? "Tickets" : "Ticket") + `<div class="pad">${o.st === "ok" ? o.names.map((n,i) => `<article class="tk"><div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><div class="b"><h1>${esc(n)}</h1>${dl([["Date",dt(e.d)],["Time",e.t],["Venue",e.ven || "To be announced"],...(i ? [["Booked by",o.name]] : [["Level",o.level]]),["Member ID",o.hid],["Paid",rs(o.p)]])}</div><hr><div class="b c">${qrSvg(code(o,i))}<strong>${code(o,i)}</strong>${o.used?.[i] ? '<span class="pill bad" style="justify-self:center">Already used</span>' : ""}</div></article>`).join("") : `<div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><span>${pill(o)}</span>${dl([["Tickets",o.q],["Amount",rs(o.total)],["UTR",o.utr]])}<p>${o.st === "wait" ? "Your QR ticket comes here after the team checks your payment." : "The team could not find this payment. Please check the UTR and book again."}</p>${o.st === "bad" ? `<button class="btn" data-go="bk:${esc(o.e)}">Book again</button>` : ""}`}</div>`; },
 bk: id => { const e = E.find(x => x.id === id), p = priceOf(e), to = payTo(e); if (!e || !isOn(e) || !p || !(to.upi || to.q)) return top("Book ticket") + `<div class="pad">${card("Ticket booking opens soon")}</div>`;
   if (e.u && umsNeeded() && !umsPaid) return top("Book ticket") + `<div class="pad">${umsWait() ? card("Your recharge is being checked","You can book after the team confirms it.") : card("Recharge needed first","Complete this month's UMS to book this ticket.") + '<button class="btn" data-go="ums">Go to recharge</button>'}</div>`;
   const left = e.max ? e.max - seat : 50; if (left < 1) return top("Book ticket") + `<div class="pad">${card("You already have all your tickets",`Up to ${e.max} per person.`)}<button class="btn" data-tab="tickets">View tickets</button></div>`;
   book.q = Math.min(book.q,left); const self = !orders.some(o => same(o,e) && o.st !== "bad"), extra = self ? book.q-1 : book.q;
-  return top("Book ticket") + `<form class="pad" id="fBook" data-id="${esc(id)}" novalidate><div class="po"><b>${esc(e.n)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div>${dl([["Herbalife ID",me.id],["Name",me.name],["Level",me.level]])}<dl><div><dt>Your price</dt><dd style="font-size:22px">${rs(p)}</dd></div></dl>
+  return top("Book ticket") + `<form class="pad" id="fBook" data-id="${esc(id)}" novalidate><div class="po"><b>${esc(e.n)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div>${dl([["Member ID",me.id],["Name",me.name],["Level",me.level]])}<dl><div><dt>Your price</dt><dd style="font-size:22px">${rs(p)}</dd></div></dl>
 <div class="qn"><span>Tickets${e.max ? `<small style="display:block;font-weight:400">Up to ${e.max} per person</small>` : ""}</span><button type="button" data-q="-1" aria-label="One less"${book.q < 2 ? " disabled" : ""}>−</button><output>${book.q}</output><button type="button" data-q="1" aria-label="One more"${book.q >= left ? " disabled" : ""}>+</button></div>
 ${Array.from({length:extra},(_,i) => fld(e.max === 2 ? "Spouse full name" : `Guest ${i+1} name (optional)`,"g"+i,book.g[i] || "","data-keep")).join("")}${payBox(to,p*book.q,e.n + " " + me.id)}${err}<button class="btn">Submit for checking</button><small>The team checks your payment, then your QR ticket comes here.</small></form>`; },
 ums: () => { const to = {upi:cfg.upi,q:cfg.q}, h = top("Monthly recharge"); if (!umsNeeded()) return h + `<div class="pad">${card("Not needed for your level","The monthly recharge is for GET Team and above.")}</div>`;
@@ -263,17 +272,18 @@ ums: () => { const to = {upi:cfg.upi,q:cfg.q}, h = top("Monthly recharge"); if (
 me: () => `<header class="top dark"><h2>Profile</h2><span class="chip"><b>${esc(me.name[0])}</b><span>${esc(me.name.split(" ")[0])}</span></span></header><div class="pad">
 <section class="sec" style="padding-bottom:18px">${who()}<button class="btn o" data-go="edit">Edit Profile</button></section>
 <section class="sec"><h2>Wellness Tools</h2><p>Track and manage your physical wellness metrics.</p>${li("BMI Calculator","Calculate and monitor your BMI.",'data-go="bmi"')}</section>
-<section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-go="lang"',`<span class="pill">${LANGS.find(l => l[0] === lang)[1]}</span>`)}</section>
+<section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-go="lang"',`<span class="pill">${LANGS.find(l => l[0] === lang)[1]}</span>`)}<a class="li" href="${SITE}privacy.html" target="_blank" rel="noopener"><div><h3>Privacy Policy</h3><small>What we keep and why.</small></div>${ic("back")}</a>${li("Delete Account","Remove your account and your details.",'data-go="del"')}</section>
 <section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}${umsNeeded() ? li("Universal Recharge (UMS)","View the recharge and pay your monthly fee.",'data-go="ums"') : ""}</section>
-<section class="sec"><h2>Help & Support</h2><p>Contact the organizer.</p>${li("Talk To Us","Message the organizer on WhatsApp.",'data-go="talk"')}${li("Know My Coach","Your coach name and club code.",'data-go="coach"')}</section>
+<section class="sec"><h2>Help & Support</h2><p>Contact the organizer.</p>${cfg.wa || MAIL ? li("Talk To Us","Message the organizer.",'data-go="talk"') : ""}${li("Know My Coach","Your coach name and club code.",'data-go="coach"')}</section>
 ${admin ? `<section class="sec"><h2>Admin</h2><p>Only admins see this.</p>${li("Admin Panel","Events, members and messages.",'data-go="admin"')}</section>` : ""}
 <button class="btn" data-act="out">Sign out</button><small class="c">Version ${APP_VERSION}</small></div>`,
 lang: () => top("Switch Language") + `<div class="pad"><p>Choose your language</p>${langPick()}</div>`,
 edit: () => top("Edit Profile") + `<form class="pad" id="fEdit" novalidate><div class="fnd"><small>${esc(me.id)}</small><h2>${esc(me.name)}</h2><span class="pill">${esc(me.level)}</span><small>${esc(me.m)}</small></div>${me.ok ? "" : fld("Full name","nm",me.name)}${fld("Email (optional)","eml",me.email,'type="email"')}<small>To change your level or mobile number, ask the organizer.</small>${err}<button class="btn">Save changes</button></form>`,
 pass: () => top("Change Password") + `<form class="pad" id="fPass" novalidate>${pw("Current password","p0","current-password")}${pw("New password","p1")}${pw("Confirm password","p2")}${err}<button class="btn">Update password</button></form>`,
-bmi: () => top("BMI Calculator") + `<form class="pad" id="fBmi" novalidate><div class="two">${fld("Height (cm)","ht","",'inputmode="decimal"')}${fld("Weight (kg)","wt","",'inputmode="decimal"')}</div>${err}<button class="btn">Calculate</button><div id="res"></div><small>General ranges for adults, not a diagnosis.</small></form>`,
-talk: () => top("Talk To Us") + `<div class="pad"><div class="sec" style="padding-bottom:20px;display:grid;gap:14px"><h2>Message the organizer</h2>${cfg.wa ? `<a class="btn" href="https://wa.me/91${esc(cfg.wa)}" target="_blank" rel="noopener">Open WhatsApp</a>` : "<p>The WhatsApp number will be added soon.</p>"}</div></div>`,
-coach: () => top("Know My Coach") + `<div class="pad">${card("Coach details","Your coach details will be added soon.")}</div>`,
+bmi: () => top("BMI Calculator") + `<form class="pad" id="fBmi" novalidate><div class="two">${fld("Height (cm)","ht","",'inputmode="decimal"')}${fld("Weight (kg)","wt","",'inputmode="decimal"')}</div>${err}<button class="btn">Calculate</button><div id="res"></div><small>For general fitness information for adults only. This is not medical advice and the app is not a medical device. Please ask a doctor about your health.</small></form>`,
+talk: () => top("Talk To Us") + `<div class="pad"><div class="sec" style="padding-bottom:20px;display:grid;gap:14px"><h2>Message the organizer</h2>${cfg.wa ? `<a class="btn" href="https://wa.me/91${esc(cfg.wa)}" target="_blank" rel="noopener">Open WhatsApp</a>` : ""}${MAIL ? `<a class="btn${cfg.wa ? " o" : ""}" href="mailto:${MAIL}">Send an email</a>` : ""}</div></div>`,
+coach: () => top("Know My Coach") + `<form class="pad" id="fCoach" novalidate><p>Save your coach's name and club code here.</p>${fld("Coach name","cn",me.coach,'maxlength="60"')}${fld("Club code","cc",me.club,'maxlength="30" autocapitalize="characters" autocomplete="off"')}${err}<button class="btn">Save coach</button></form>`,
+del: () => top("Delete Account") + `<form class="pad" id="fDel" novalidate><h2>Delete your account?</h2><p>Your name, mobile number, email, coach and sign-in are removed. This cannot be undone.</p><p>Your tickets will no longer show in the app, so save any ticket you still need. Records of payments you made are kept for the team's accounts.</p>${orders.some(o => o.st === "wait") ? card("A payment is still being checked","You will not see its result here after you delete the account.") : ""}${pw("Enter your password to confirm","p0","current-password")}${err}<button class="btn no">Delete my account</button><button type="button" class="btn o" data-back>Keep my account</button></form>`,
 notes: () => { const a = myNotices(); if (a[0]) store("seen",a[0].id); return top("Notifications") + `<div class="pad">${a.map(n => n.go ? row("bell",esc(n.t),esc(n.b),esc(n.go)) : `<div class="row"><span class="ic dark">${ic("bell")}</span><div><h3>${esc(n.t)}</h3><small>${esc(n.b)}</small></div></div>`).join("") || '<p class="m">No notifications yet.</p>'}</div>`; },
 volume: () => top("Requalify") + `<div class="pad"><div class="row" style="display:grid;gap:12px;padding:20px"><h1>${num(Math.max(0,volume.n-volume.v))} points short</h1><div class="bar l"><i style="width:${Math.min(100,volume.v/volume.n*100)}%"></i></div><dl><div><dt>Your volume</dt><dd>${num(volume.v)}</dd></div><div><dt>Needed</dt><dd>${num(volume.n)}</dd></div></dl></div></div>`,
 lsd: () => top("Lifestyle Day (LSD)") + `<div class="pad"><label><span>Search a place</span><input id="ls" type="search" autocomplete="off"></label><div id="ll" class="gd">${places().map(placeBox).join("")}</div>${places().length ? "" : '<p class="m">New places will be added soon.</p>'}<p class="m" id="ln" hidden>No place found with this name.</p></div>`,
@@ -290,9 +300,9 @@ ae: id => { const e = E.find(x => x.id === id) || {n:"",d:"",t:"",ven:"",x:"",u:
 avc: () => top("Vacation") + `<form class="pad" id="fVac" novalidate>${fld("Name","vn",vac()?.n)}${fld("Registration link","vl",vac()?.link,'type="url" inputmode="url" autocapitalize="off" placeholder="https://"')}<small>When a member taps the vacation, this link opens directly.</small>${err}<button class="btn">Save vacation</button></form>`,
 alsd: () => top("LSD places") + `<div class="pad"><form id="fQuick" novalidate class="gs">${fld("New place name","qp","",'autocomplete="off" maxlength="40"')}<button class="btn">Add box</button></form><small>Tap a place to change its name, date or UPI, or to remove it. Places stay here every month. Set a new date to open one again.</small>${places().map(e => row("cal",esc(e.pl),(isOn(e) ? dt(e.d) : "No date set") + `<br>${esc(e.upi || (e.q ? "Own QR code" : "Same UPI as all LSD"))}`,"apl:" + e.id)).join("")}<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Add or update many places</h2><small>Columns: Place, Date (DD/MM/YYYY), Time, Venue, UPI ID. Only the place name is needed at first. If a place is already here, it is updated.</small>${file("Excel or CSV file","xp",XL)}<label><span>Or paste rows</span><textarea id="tp" placeholder="Contai, 26/01/2027, 9:00 AM, Town Hall, name@bank"></textarea></label>${err}<button class="btn" data-do="load" data-x="p">Save places</button></section></div>`,
 apl: id => { const e = E.find(x => x.id === id) || {t:"9:00 AM"}; qr = e.q || ""; return top(id === "new" ? "Add place" : "Edit place") + `<form class="pad" id="fPl" data-id="${esc(id)}" novalidate>${fld("Place","lp",e.pl)}<div class="two">${fld("Date","ed",isOn(e) ? e.d : "",'type="date"')}${fld("Time","et",e.t)}</div><small>Leave the date empty to show the place in grey.</small>${fld("Venue","ev",e.ven)}<h2>Payment for this place</h2><small>Leave empty to use the UPI set for all LSD places. You can change it any time.</small>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}${err}<button class="btn">Save place</button>${id === "new" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this place</button>`}</form>`; },
-amb: () => top("Members") + `<div class="pad"><form id="fFind" novalidate class="gs">${fld("Herbalife ID or mobile number","fq","",'autocomplete="off"')}${err}<button class="btn">Find member</button></form>${person ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${esc(person.name)}</h2><small>${esc(person.id)}${person.m ? " · " + esc(person.m) : " · no account yet"}</small>${pick("Level","pl",LEVELS,person.level)}<button class="btn" data-do="level">Save level</button></section>${person.uid === auth.currentUser?.uid ? "" : `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Remove member</h2><small>${person.uid ? "The account closes and the member is signed out. Tickets and payment records stay for your accounts. This cannot be undone." : "This ID has no account yet. It will be taken off your ID list."}</small>${person.uid ? '<label class="sw"><span>Also take this ID off the ID list</span><input id="offlist" type="checkbox"></label>' : ""}<button class="btn no" data-do="remove">Remove member</button></section>`}` : newest.length ? `<h2>Newest members</h2>${newest.map(p => `<button class="row" data-do="open" data-x="${esc(p.uid)}"><div><h3>${esc(p.name)}</h3><small>${esc(p.id)} · ${esc(p.level)} · ${esc(p.m)}</small></div></button>`).join("")}${newest.length > 49 ? "<small>These are the newest 50. Search above for anyone else.</small>" : ""}` : ""}</div>`,
+amb: () => top("Members") + `<div class="pad"><form id="fFind" novalidate class="gs">${fld("Member ID or mobile number","fq","",'autocomplete="off"')}${err}<button class="btn">Find member</button></form>${person ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${esc(person.name)}</h2><small>${esc(person.id)}${person.m ? " · " + esc(person.m) : " · no account yet"}</small>${pick("Level","pl",LEVELS,person.level)}<button class="btn" data-do="level">Save level</button></section>${person.uid === auth.currentUser?.uid ? "" : `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Remove member</h2><small>${person.uid ? "The account closes and the member is signed out. Tickets and payment records stay for your accounts. This cannot be undone." : "This ID has no account yet. It will be taken off your ID list."}</small>${person.uid ? '<label class="sw"><span>Also take this ID off the ID list</span><input id="offlist" type="checkbox"></label>' : ""}<button class="btn no" data-do="remove">Remove member</button></section>`}` : newest.length ? `<h2>Newest members</h2>${newest.map(p => `<button class="row" data-do="open" data-x="${esc(p.uid)}"><div><h3>${esc(p.name)}</h3><small>${esc(p.id)} · ${esc(p.level)} · ${esc(p.m)}</small></div></button>`).join("")}${newest.length > 49 ? "<small>These are the newest 50. Search above for anyone else.</small>" : ""}` : ""}</div>`,
 aup: () => top("Upload lists") + `<div class="pad">${[["m","Member list","Columns: ID, Name, Level","Add members"],["v","Volume","Columns: ID, Volume, Needed","Update volume"]].map(([k,h,c,b]) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${h}</h2><small>${c}</small>${file("Excel or CSV file","x"+k,XL)}<label><span>Or paste rows</span><textarea id="t${k}"></textarea></label><button class="btn" data-do="load" data-x="${k}">${b}</button></section>`).join("")}${err}</div>`,
-ams: () => top("Messages") + `<form class="pad" id="fMsg" novalidate>${pick("Send to","mt",["Everyone","GET Team and above",...LEVELS])}${fld("Title","mh","",'maxlength="60"')}<label><span>Message</span><textarea id="mb" maxlength="300"></textarea></label>${err}<button class="btn">Send message</button><small>Members see this in the app now. SMS and phone alerts come in a later step.</small></form>`,
+ams: () => top("Messages") + `<form class="pad" id="fMsg" novalidate>${pick("Send to","mt",["Everyone","GET Team and above",...LEVELS])}${fld("Title","mh","",'maxlength="60"')}<label><span>Message</span><textarea id="mb" maxlength="300"></textarea></label>${err}<button class="btn">Send message</button><small>Members see this in the app now.</small></form>`,
 atm: () => top("Admin team") + `<div class="pad">${admins.map(a => `<div class="row"><span class="ic dark">${ic("me")}</span><div><h3>${esc(a.name)}</h3><small>${esc(a.m)}</small></div>${a.id === auth.currentUser?.uid ? '<span class="pill">You</span>' : `<button class="lnk" data-do="rmadmin" data-x="${esc(a.id)}">Remove</button>`}</div>`).join("")}${admins.length < 6 ? `<form id="fAdm" novalidate class="gs">${fld("Mobile number","mob","",TEL)}<small>The person must open an account in the app first.</small>${err}<button class="btn">Add admin</button></form>` : "<small>You have added 5 people.</small>"}<small>Every admin has the same access.</small></div>`,
 aac: () => { const m = accMonth || month(), a = acc?.m === m ? acc : null, box = (n,t) => `<div><b>${n}</b><small>${t}</small></div>`;
   return top("Accounts") + `<div class="pad"><label><span>Month</span><select id="acm">${lastMonths(12).map(k => `<option value="${k}"${k === m ? " selected" : ""}>${monthName(k)}</option>`).join("")}</select></label>${!a ? '<p class="m">Loading</p>' : `<div class="row dark" style="display:block;border:0;padding:18px"><small>Total collected</small><h1 style="font-size:34px;margin-top:4px">${rs(a.total)}</h1></div>
@@ -306,7 +316,7 @@ ${(tab2 ? x.not : x.paid).map(o => `<div class="row"><div><h3>${esc(o.name)}</h3
 apy: () => { const names = [...new Map(waiting.map(o => [o.e,o.en])).entries()], a = waiting.filter(o => !book.only || o.e === book.only); return top("Payments") + `<div class="pad"><p class="m">Find the UTR and the amount in your bank or UPI app first. Then confirm.</p>${names.length > 1 ? `<label><span>Show</span><select id="only"><option value="">All (${waiting.length})</option>${names.map(([k,n]) => `<option value="${esc(k)}"${k === book.only ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : ""}${a.map(o => `<section class="sec" style="padding-bottom:18px"><h2>${esc(o.name)}</h2><small>${esc(o.hid)} · ${esc(o.level)} · ${esc(o.m)}</small><div style="margin-top:12px">${dl([["For",o.en + (o.e === "ums" ? "" : " × " + o.q)],["Amount",rs(o.total)],["UTR",o.utr]])}</div><div class="act"><button class="btn o" data-do="refuse" data-x="${o.id}">Not found</button><button class="btn" data-do="confirm" data-x="${o.id}">Confirm</button></div></section>`).join("") || card("No payments to check")}</div>`; },
 asl: id => { if (!id) return top("Tickets sold") + `<div class="pad">${E.filter(e => !e.vac && e.id !== "lsd").sort((a,b) => (b.d||"").localeCompare(a.d||"")).map(e => row("tk",esc(e.n),dt(e.d) + (sold[e.id] ? `<br>${num(sold[e.id])} ${sold[e.id] === 1 ? "booking" : "bookings"}` : ""),"asl:"+e.id)).join("")}</div>`;
   const cur = sales?.id === id ? sales : null; return top("Tickets sold") + `<div class="pad"><h1>${esc(cur?.n || E.find(x => x.id === id.split("~")[0])?.n || "Event")}</h1>${cur?.eds.length > 1 ? `<label><span>Event date</span><select id="sed">${cur.eds.map(([k,d]) => `<option value="${esc(k)}"${k === cur.ed ? " selected" : ""}>${dt(d)}</option>`).join("")}</select></label>` : cur ? `<p class="m">${dt(cur.eds[0]?.[1])}</p>` : ""}${sales?.id === id ? `<div class="st"><div><b>${num(sales.a.reduce((n,o) => n+o.q,0))}</b><small>Tickets</small></div><div><b>${rs(sales.a.reduce((n,o) => n+o.total,0))}</b><small>Collected</small></div></div>${sales.a.length ? '<button class="btn o" data-copylist="sales">Copy list for Excel</button>' : ""}${sales.a.map(o => `<div class="row"><div><h3>${o.names.map(esc).join(", ")}</h3><small>${esc(o.hid)} · ${esc(o.level)} · ${esc(o.m)}<br>${num(o.q)} × ${rs(o.p)}${o.by ? " · confirmed by " + esc(o.by) : ""}</small></div><b>${rs(o.total)}</b></div>`).join("") || card("No confirmed tickets yet")}` : '<p class="m">Loading</p>'}</div>`; },
-agt: () => top("Gate check") + `<div class="pad"><form id="fGate" novalidate class="gs">${fld("Ticket code","gc","",'autocapitalize="characters" autocomplete="off" placeholder="FI-XXXXXXXX-1"')}${err}<button class="btn">Check ticket</button></form><div id="res"></div><small>Camera scanning comes in the next app version.</small></div>`,
+agt: () => top("Gate check") + `<div class="pad"><form id="fGate" novalidate class="gs">${fld("Ticket code","gc","",'autocapitalize="characters" autocomplete="off" placeholder="FI-XXXXXXXX-1"')}${err}<button class="btn">Check ticket</button></form><div id="res"></div></div>`,
 aset: () => { qr = cfg.q || ""; return top("Settings") + `<form class="pad" id="fSet" novalidate><h2>Team payment</h2><small>Used for every event without its own UPI ID, and for UMS.</small>${fld("Team UPI ID","ei",cfg.upi,'autocapitalize="off"')}${file("Team QR code image (optional)","eq","image/*")}${qrBox()}${qr ? '<button type="button" class="lnk" data-do="noqr">Remove QR image</button>' : ""}${fld("UMS monthly fee (₹)","fee",umsFee(),'inputmode="numeric"')}<h2>Contact</h2>${fld("WhatsApp number","mob",cfg.wa,TEL)}<h2>App update</h2><small>This phone has version ${APP_VERSION}. Members on an older version than the number below see an Update button.</small>${fld("Newest version number","ver",cfg.ver || APP_VERSION,'inputmode="numeric"')}${fld("Update link","ulink",cfg.link,'type="url" autocapitalize="off" placeholder="https://"')}${err}<button class="btn">Save</button></form>`; }
 };
 
@@ -372,7 +382,7 @@ const WORDS = {
   "Ticket": ["টিকিট", "टिकट"],
   "Create account": ["অ্যাকাউন্ট খুলুন", "अकाउंट बनाएँ"],
   "Sign in": ["সাইন ইন", "साइन इन"],
-  "Start with your Herbalife ID": ["আগে আপনার Herbalife ID দিন", "पहले अपनी Herbalife ID दें"],
+  "Start with your Member ID": ["আগে আপনার Member ID দিন", "पहले अपनी Member ID दें"],
   "Continue": ["এগিয়ে যান", "आगे बढ़ें"],
   "I already have an account": ["আমার অ্যাকাউন্ট আছে", "मेरा अकाउंट पहले से है"],
   "We found you": ["আপনাকে পেয়েছি", "आप मिल गए"],
@@ -446,7 +456,7 @@ const WORDS = {
   "Event": ["ইভেন্ট", "इवेंट"],
   "Your volume": ["আপনার ভলিউম", "आपका वॉल्यूम"],
   "Needed": ["দরকার", "ज़रूरत"],
-  "Enter your Herbalife ID.": ["আপনার Herbalife ID দিন।", "अपनी Herbalife ID दें।"],
+  "Enter your Member ID.": ["আপনার Member ID দিন।", "अपनी Member ID दें।"],
   "Enter your full name.": ["পুরো নাম দিন।", "अपना पूरा नाम दें।"],
   "Choose your level.": ["লেভেল বাছুন।", "अपना लेवल चुनें।"],
   "Enter a valid 10-digit mobile number.": ["সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।", "सही 10 अंकों का मोबाइल नंबर दें।"],
@@ -467,12 +477,37 @@ const WORDS = {
   "No events yet": ["এখনও ইভেন্ট নেই", "अभी कोई इवेंट नहीं"],
   "New events will show here.": ["নতুন ইভেন্ট এখানে দেখাবে।", "नए इवेंट यहाँ दिखेंगे।"],
   "This mobile number already has an account.": ["এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে।", "इस मोबाइल नंबर से अकाउंट पहले से है।"],
-  "This Herbalife ID already has an account.": ["এই Herbalife ID-তে আগেই অ্যাকাউন্ট আছে।", "इस Herbalife ID से अकाउंट पहले से है।"],
+  "This Member ID already has an account.": ["এই Member ID-তে আগেই অ্যাকাউন্ট আছে।", "इस Member ID से अकाउंट पहले से है।"],
   "No internet. Please try again.": ["ইন্টারনেট নেই। আবার চেষ্টা করুন।", "इंटरनेट नहीं है। फिर से कोशिश करें।"],
   "Enter your password.": ["পাসওয়ার্ড দিন।", "अपना पासवर्ड दें।"],
   "Something went wrong. Please try again.": ["কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"],
-  "Please contact your organizer for now.": ["আপাতত আয়োজকের সঙ্গে যোগাযোগ করুন।", "अभी अपने आयोजक से संपर्क करें।"],
-  "Sign in with OTP is coming soon": ["OTP দিয়ে সাইন ইন শীঘ্রই আসছে", "OTP से साइन इन जल्द आ रहा है"],
+  "Your organizer can help": ["আয়োজক সাহায্য করবেন", "आयोजक मदद करेंगे"],
+  "Tell your organizer your Member ID and mobile number. They clear the old account, then you create it again with a new password.": ["আয়োজককে আপনার Member ID আর মোবাইল নম্বর জানান। তাঁরা পুরনো অ্যাকাউন্ট মুছে দিলে নতুন পাসওয়ার্ড দিয়ে আবার খুলুন।", "आयोजक को अपनी Member ID और मोबाइल नंबर बताएँ। वे पुराना अकाउंट हटा देंगे, फिर नए पासवर्ड से दोबारा बनाएँ।"],
+  "Email us": ["ইমেল করুন", "ईमेल करें"],
+  "Send an email": ["ইমেল করুন", "ईमेल करें"],
+  "Message the organizer.": ["আয়োজককে মেসেজ করুন।", "आयोजक को मैसेज करें।"],
+  "For adults aged 18 and over. By creating an account you agree to the": ["শুধু ১৮ বা তার বেশি বয়সীদের জন্য। অ্যাকাউন্ট খুললে আপনি এটা মেনে নিচ্ছেন:", "केवल 18 साल या उससे बड़े लोगों के लिए। अकाउंट बनाने पर आप इसे मानते हैं:"],
+  "Privacy Policy": ["প্রাইভেসি পলিসি", "प्राइवेसी पॉलिसी"],
+  "What we keep and why.": ["কোন তথ্য রাখি আর কেন।", "हम कौन सी जानकारी रखते हैं और क्यों।"],
+  "Delete Account": ["অ্যাকাউন্ট মুছুন", "अकाउंट हटाएँ"],
+  "Remove your account and your details.": ["আপনার অ্যাকাউন্ট আর তথ্য মুছে ফেলুন।", "अपना अकाउंट और जानकारी हटाएँ।"],
+  "Delete your account?": ["অ্যাকাউন্ট মুছে ফেলবেন?", "अकाउंट हटाना है?"],
+  "Your name, mobile number, email, coach and sign-in are removed. This cannot be undone.": ["আপনার নাম, মোবাইল নম্বর, ইমেল, কোচের তথ্য আর সাইন ইন মুছে যাবে। এটা আর ফেরানো যাবে না।", "आपका नाम, मोबाइल नंबर, ईमेल, कोच की जानकारी और साइन इन हट जाएँगे। इसे वापस नहीं लाया जा सकता।"],
+  "Your tickets will no longer show in the app, so save any ticket you still need. Records of payments you made are kept for the team's accounts.": ["আপনার টিকিট আর অ্যাপে দেখা যাবে না, তাই দরকারি টিকিট আগে রেখে দিন। আপনার পেমেন্টের রেকর্ড টিমের হিসাবের জন্য থাকবে।", "आपके टिकट ऐप में नहीं दिखेंगे, इसलिए ज़रूरी टिकट पहले सेव कर लें। आपके पेमेंट का रिकॉर्ड टीम के हिसाब के लिए रहेगा।"],
+  "A payment is still being checked": ["একটা পেমেন্ট এখনও যাচাই হচ্ছে", "एक पेमेंट की जाँच चल रही है"],
+  "You will not see its result here after you delete the account.": ["অ্যাকাউন্ট মুছলে এখানে তার ফল দেখতে পাবেন না।", "अकाउंट हटाने पर उसका नतीजा यहाँ नहीं दिखेगा।"],
+  "Enter your password to confirm": ["নিশ্চিত করতে পাসওয়ার্ড দিন", "पक्का करने के लिए पासवर्ड दें"],
+  "Delete my account": ["আমার অ্যাকাউন্ট মুছুন", "मेरा अकाउंट हटाएँ"],
+  "Keep my account": ["অ্যাকাউন্ট রাখুন", "अकाउंट रखें"],
+  "Account deleted": ["অ্যাকাউন্ট মুছে গেছে", "अकाउंट हट गया"],
+  "Your details were removed.": ["আপনার তথ্য মুছে দেওয়া হয়েছে।", "आपकी जानकारी हटा दी गई है।"],
+  "You are the only admin. Add another admin first.": ["আপনি একমাত্র অ্যাডমিন। আগে আরেকজন অ্যাডমিন যোগ করুন।", "आप अकेले एडमिन हैं। पहले एक और एडमिन जोड़ें।"],
+  "Save your coach's name and club code here.": ["আপনার কোচের নাম আর ক্লাব কোড এখানে রাখুন।", "अपने कोच का नाम और क्लब कोड यहाँ सेव करें।"],
+  "Coach name": ["কোচের নাম", "कोच का नाम"],
+  "Club code": ["ক্লাব কোড", "क्लब कोड"],
+  "Save coach": ["সেভ করুন", "सेव करें"],
+  "Coach saved": ["কোচের তথ্য সেভ হয়েছে", "कोच की जानकारी सेव हुई"],
+  "For general fitness information for adults only. This is not medical advice and the app is not a medical device. Please ask a doctor about your health.": ["শুধু প্রাপ্তবয়স্কদের সাধারণ ফিটনেস তথ্যের জন্য। এটা চিকিৎসার পরামর্শ নয়, আর এই অ্যাপ কোনো মেডিক্যাল যন্ত্র নয়। স্বাস্থ্যের বিষয়ে ডাক্তারকে জিজ্ঞাসা করুন।", "केवल वयस्कों की सामान्य फ़िटनेस जानकारी के लिए। यह डॉक्टरी सलाह नहीं है और यह ऐप मेडिकल डिवाइस नहीं है। सेहत के बारे में डॉक्टर से पूछें।"],
   "Go back": ["ফিরে যান", "वापस जाएँ"],
   "Open WhatsApp": ["WhatsApp খুলুন", "WhatsApp खोलें"],
   "Date to be announced": ["তারিখ পরে জানানো হবে", "तारीख बाद में बताई जाएगी"],
@@ -528,7 +563,7 @@ const enter = async user => {
   // Pick up a corrected name or level from the member list
   const m = await getDoc(doc(db,"members",me.id)).catch(() => null);
   if (m?.exists()) { const {name,level} = m.data(); if (name !== me.name || level !== me.level || !me.ok) { await updateDoc(ref,{name,level,ok:true}).catch(console.error); me = {...me,name,level,ok:true}; } }
-  listen(ref, d => { if (d.exists()) { me = d.data(); refresh(); } else if (!d.metadata?.fromCache) { signOut(auth); pop("This account was closed","Please contact your organizer."); } });
+  listen(ref, d => { if (d.exists()) { me = d.data(); refresh(); } else if (!joining && !d.metadata?.fromCache) { signOut(auth); pop("This account was closed","Please contact your organizer."); } });
   listen(collection(db,"events"), q => { E = withPrograms(rows(q)); refresh(); });
   listen(query(collection(db,"notices"),orderBy("at","desc"),limit(30)), q => { notices = rows(q); refresh(); });
   listen(doc(db,"settings","app"), d => { cfg = d.data() || {}; refresh(); });
@@ -538,10 +573,11 @@ const enter = async user => {
   let adminList = false;
   listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); listen(query(collection(db,"orders"),where("st","==","wait"),limit(200)), q => { waiting = rows(q).sort((a,b) => secs(a.at) - secs(b.at)); refresh(); }); } refresh(); });
   if (me.lang !== lang) updateDoc(ref,{lang}).catch(console.error);
-  tab("home");
+  tab("home"); if (wantDelete) { wantDelete = false; go("del"); }
 };
+window.appReady = true;
 const splash = new Promise(r => setTimeout(r,1500));
-onAuthStateChanged(auth, async u => { await splash; started = true; if (joining) return; if (!u) { const was = me; stop(); if (was || v === "splash") tab("welcome"); return; } if (me && myUid === u.uid) return; try { await enter(u); } catch (e) { stop(); tab("welcome"); pop(why(e)); } });
+onAuthStateChanged(auth, async u => { await splash; started = true; if (joining) return; if (!u) { const was = me; stop(); if (was || v === "splash") tab(wantDelete ? "signin" : "welcome"); return; } if (me && myUid === u.uid) return; try { await enter(u); } catch (e) { stop(); tab("welcome"); pop(why(e)); } });
 setTimeout(() => { if (!started && v === "splash") pop("Connecting","Please check your internet."); },9000);
 
 const loadSeat = async id => { try { const d = await getDoc(doc(db,"seats",auth.currentUser.uid + "_" + id + "-" + (E.find(e => e.id === id)?.ed || ""))); const n = d.exists() ? d.data().q : 0; if (n && v === "bk:"+id) { seat = n; keepTyped(); draw(true); } } catch (e) { console.error(e); } };
@@ -595,7 +631,7 @@ async fGate() {
   if (!o || o.st !== "ok" || o.e === "ums" || !o.names[i]) return out(0,"Not valid","No confirmed ticket has this code"); if (!E.some(e => same(o,e))) return out(0,"Old ticket",o.names[i],o.en + " · " + dt(o.d)); if (o.used?.[i]) return out(0,"Already used",o.names[i],o.en);
   await updateDoc(doc(db,"orders",m[1]),{used:{...o.used,[i]:Date.now()}}); $("gc").value = ""; out(1,"Let them in",o.names[i],o.en + " · " + dt(live(o).d));
 },
-async fUp1() { const id = cleanId($("hid").value); if (id.length < 4) return say("Enter your Herbalife ID."); f.id = id; const d = await getDoc(doc(db,"members",id)); found = d.exists() ? d.data() : null; go("up2"); },
+async fUp1() { const id = cleanId($("hid").value); if (id.length < 4) return say("Enter your Member ID."); f.id = id; const d = await getDoc(doc(db,"members",id)); found = d.exists() ? d.data() : null; go("up2"); },
 async fUp2() {
   const m = digits($("mob").value), email = val("eml"), name = found ? found.name : val("nm"), level = found ? found.level : $("lv").value;
   const bad = !name ? "Enter your full name." : !LEVELS.includes(level) ? "Choose your level." : !okMobile(m) ? "Enter a valid 10-digit mobile number." : !okMail(email) ? "Enter a valid email." : newPass();
@@ -606,7 +642,7 @@ async fUp2() {
     const b = writeBatch(db);
     b.set(doc(db,"users",user.uid),{id:f.id,name,level,m,email,ok:!!found,lang,at:serverTimestamp()});
     b.set(doc(db,"claims",f.id),{uid:user.uid});
-    try { await b.commit(); } catch (e) { await deleteUser(user).catch(() => signOut(auth)); if (String(e.code).includes("permission-denied")) return say("This Herbalife ID already has an account."); throw e; }
+    try { await b.commit(); } catch (e) { await deleteUser(user).catch(() => signOut(auth)); if (String(e.code).includes("permission-denied")) return say("This Member ID already has an account."); throw e; }
     f = {}; await enter(user); pop("Welcome to Fitness Ideas","Your account is ready.");
   } finally { joining = false; }
 },
@@ -634,6 +670,18 @@ async fFind() {
 async fMsg() { const t = val("mh"), b = val("mb"), to = $("mt").value; if (!t || !b) return say("Enter a title and message."); await notify(t,b,to); back(); pop("Message sent","To: " + to); },
 async fAdm() { const m = digits($("mob").value); if (!okMobile(m)) return say("Enter a valid 10-digit mobile number."); const u = (await getDocs(query(collection(db,"users"),where("m","==",m)))).docs[0]; if (!u) return say("No account uses this number."); if (admins.length > 5) return say("You have already added 5 people."); await setDoc(doc(db,"admins",u.id),{name:u.data().name,m}); draw(); pop("Admin added",u.data().name); },
 async fSet() { const m = digits($("mob").value), upi = val("ei"), ums = Math.round(+val("fee").replace(/,/g,"")); if (m && !okMobile(m)) return say("Enter a valid 10-digit mobile number."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID."); if (!(ums > 0)) return say("Enter the UMS fee."); const ver = Math.floor(+val("ver")) || APP_VERSION, link = val("ulink"); if (link && !/^https:\/\/\S+\.\S+$/.test(link)) return say("The link must start with https://"); await setDoc(doc(db,"settings","app"),{wa:m,upi,q:qr,ums,ver,link},{merge:true}); back(); pop("Settings saved"); },
+async fCoach() { await updateDoc(doc(db,"users",auth.currentUser.uid),{coach:val("cn"),club:val("cc")}); back(); pop("Coach saved"); },
+async fDel() {
+  const u = auth.currentUser, id = me.id; if (!$("p0").value) return say("Enter your password."); if (!navigator.onLine) return say("No internet. Please try again.");
+  if (admin && admins.length < 2) return say("You are the only admin. Add another admin first.");
+  try { await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$("p0").value)); } catch (e) { return say(/credential|password/.test(e.code) ? "Current password is not right." : why(e)); }
+  joining = true;
+  try {
+    const b = writeBatch(db); b.delete(doc(db,"users",u.uid)); b.delete(doc(db,"claims",id)); b.delete(doc(db,"volumes",id)); if (admin) b.delete(doc(db,"admins",u.uid));
+    await b.commit(); stop(); await deleteUser(u).catch(e => { console.error(e); return signOut(auth); });
+    tab("welcome"); pop("Account deleted","Your details were removed.");
+  } finally { joining = false; }
+},
 async fNo() {}
 };
 
