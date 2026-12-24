@@ -114,7 +114,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/fitness-ideas.apk"
+          # Sign with our own saved test key. Android only updates an app over the old one when both have the same key.
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$SIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$GITHUB_WORKSPACE/fitness-ideas.apk" app/build/outputs/apk/debug/app-debug.apk
+          APK_KEY=$("$SIGNER" verify --print-certs "$GITHUB_WORKSPACE/fitness-ideas.apk" | grep -i 'SHA-256 digest' | head -1 | sed 's/.*: *//' | tr -d ':' | tr 'A-F' 'a-f')
+          OUR_KEY=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          echo "App key: $APK_KEY"
+          test "$APK_KEY" = "$OUR_KEY" || { echo "::error::The app was not signed with the saved test key"; exit 1; }
 
       - name: Put the APK on the Releases page
         env:
@@ -122,4 +128,3 @@ jobs:
         run: |
           gh release delete test --yes --cleanup-tag || true
           gh release create test fitness-ideas.apk --target "$GITHUB_SHA" --title "Test app 1.0.${{ github.run_number }}" --notes "For testing on our own phones only."
-
