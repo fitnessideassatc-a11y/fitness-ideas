@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "980663974950",
+    "project_id": "fitness-ideas-88d13",
+    "storage_bucket": "fitness-ideas-88d13.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:980663974950:android:93541c04ac45ca197bfae7",
+        "android_client_info": {
+          "package_name": "com.fitnessideas.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqP145p1Ox3SRPY0xPUhlYp-M7JHS9HeU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
