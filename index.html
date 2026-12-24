@@ -117,7 +117,7 @@ const STARTER = [
   {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
 ];
 
-const APP_VERSION = 10; // raise by 1 with every new app version
+const APP_VERSION = 11; // raise by 1 with every new app version
 
 const PLAY_BUILD = false; // the Play Store build turns this on. A Play app may only send people to Google Play for updates.
 // UMS includes online meetings, so Google Play does not allow a UPI payment for it inside the app. Members pay it on the website (index.html?ums=1); the Play Store build shows only the status.
@@ -303,7 +303,7 @@ alsd: () => top("LSD places") + `<div class="pad"><form id="fQuick" novalidate c
 apl: id => { const e = E.find(x => x.id === id) || {t:"9:00 AM"}; qr = e.q || ""; return top(id === "new" ? "Add place" : "Edit place") + `<form class="pad" id="fPl" data-id="${esc(id)}" novalidate>${fld("Place","lp",e.pl)}<div class="two">${fld("Date","ed",isOn(e) ? e.d : "",'type="date"')}${fld("Time","et",e.t)}</div><small>Leave the date empty to show the place in grey.</small>${fld("Venue","ev",e.ven)}<h2>Payment for this place</h2><small>Leave empty to use the UPI set for all LSD places. You can change it any time.</small>${fld("UPI ID","ei",e.upi,'autocapitalize="off"')}${file("QR code image","eq","image/*")}${qrBox()}${err}<button class="btn">Save place</button>${id === "new" ? "" : `<button type="button" class="lnk" data-do="del" data-x="${esc(id)}">Remove this place</button>`}</form>`; },
 amb: () => top("Members") + `<div class="pad"><form id="fFind" novalidate class="gs">${fld("Member ID or mobile number","fq","",'autocomplete="off"')}${err}<button class="btn">Find member</button></form>${person ? `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${esc(person.name)}</h2><small>${esc(person.id)}${person.m ? " · " + esc(person.m) : " · no account yet"}</small>${pick("Level","pl",LEVELS,person.level)}<button class="btn" data-do="level">Save level</button></section>${person.uid === auth.currentUser?.uid ? "" : `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>Remove member</h2><small>${person.uid ? "The account closes and the member is signed out. Tickets and payment records stay for your accounts. This cannot be undone." : "This ID has no account yet. It will be taken off your ID list."}</small>${person.uid ? '<label class="sw"><span>Also take this ID off the ID list</span><input id="offlist" type="checkbox"></label>' : ""}<button class="btn no" data-do="remove">Remove member</button></section>`}` : newest.length ? `<h2>Newest members</h2>${newest.map(p => `<button class="row" data-do="open" data-x="${esc(p.uid)}"><div><h3>${esc(p.name)}</h3><small>${esc(p.id)} · ${esc(p.level)} · ${esc(p.m)}</small></div></button>`).join("")}${newest.length > 49 ? "<small>These are the newest 50. Search above for anyone else.</small>" : ""}` : ""}</div>`,
 aup: () => top("Upload lists") + `<div class="pad">${[["m","Member list","Columns: ID, Name, Level","Add members"],["v","Volume","Columns: ID, Volume, Needed","Update volume"]].map(([k,h,c,b]) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:12px"><h2>${h}</h2><small>${c}</small>${file("Excel or CSV file","x"+k,XL)}<label><span>Or paste rows</span><textarea id="t${k}"></textarea></label><button class="btn" data-do="load" data-x="${k}">${b}</button></section>`).join("")}${err}</div>`,
-ams: () => top("Messages") + `<form class="pad" id="fMsg" novalidate>${pick("Send to","mt",["Everyone","GET Team and above",...LEVELS])}${fld("Title","mh","",'maxlength="60"')}<label><span>Message</span><textarea id="mb" maxlength="300"></textarea></label>${err}<button class="btn">Send message</button><small>Members see this in the app now.</small></form>`,
+ams: () => top("Messages") + `<form class="pad" id="fMsg" novalidate>${pick("Send to","mt",["Everyone","GET Team and above",...LEVELS])}${fld("Title","mh","",'maxlength="60"')}<label><span>Message</span><textarea id="mb" maxlength="300"></textarea></label>${err}<button class="btn">Send message</button><small>${cfg.push ? "Members see this in the app and as a phone notification." : "Members see this in the app."}</small></form>`,
 atm: () => top("Admin team") + `<div class="pad">${admins.map(a => `<div class="row"><span class="ic dark">${ic("me")}</span><div><h3>${esc(a.name)}</h3><small>${esc(a.m)}</small></div>${a.id === auth.currentUser?.uid ? '<span class="pill">You</span>' : `<button class="lnk" data-do="rmadmin" data-x="${esc(a.id)}">Remove</button>`}</div>`).join("")}${admins.length < 6 ? `<form id="fAdm" novalidate class="gs">${fld("Mobile number","mob","",TEL)}<small>The person must open an account in the app first.</small>${err}<button class="btn">Add admin</button></form>` : "<small>You have added 5 people.</small>"}<small>Every admin has the same access.</small></div>`,
 aac: () => { const m = accMonth || month(), a = acc?.m === m ? acc : null, box = (n,t) => `<div><b>${n}</b><small>${t}</small></div>`;
   return top("Accounts") + `<div class="pad"><label><span>Month</span><select id="acm">${lastMonths(12).map(k => `<option value="${k}"${k === m ? " selected" : ""}>${monthName(k)}</option>`).join("")}</select></label>${!a ? '<p class="m">Loading</p>' : `<div class="row dark" style="display:block;border:0;padding:18px"><small>Total collected</small><h1 style="font-size:34px;margin-top:4px">${rs(a.total)}</h1></div>
@@ -318,7 +318,7 @@ apy: () => { const names = [...new Map(waiting.map(o => [o.e,o.en])).entries()],
 asl: id => { if (!id) return top("Tickets sold") + `<div class="pad">${E.filter(e => !e.vac && e.id !== "lsd").sort((a,b) => (b.d||"").localeCompare(a.d||"")).map(e => row("tk",esc(e.n),dt(e.d) + (sold[e.id] ? `<br>${num(sold[e.id])} ${sold[e.id] === 1 ? "booking" : "bookings"}` : ""),"asl:"+e.id)).join("")}</div>`;
   const cur = sales?.id === id ? sales : null; return top("Tickets sold") + `<div class="pad"><h1>${esc(cur?.n || E.find(x => x.id === id.split("~")[0])?.n || "Event")}</h1>${cur?.eds.length > 1 ? `<label><span>Event date</span><select id="sed">${cur.eds.map(([k,d]) => `<option value="${esc(k)}"${k === cur.ed ? " selected" : ""}>${dt(d)}</option>`).join("")}</select></label>` : cur ? `<p class="m">${dt(cur.eds[0]?.[1])}</p>` : ""}${sales?.id === id ? `<div class="st"><div><b>${num(sales.a.reduce((n,o) => n+o.q,0))}</b><small>Tickets</small></div><div><b>${rs(sales.a.reduce((n,o) => n+o.total,0))}</b><small>Collected</small></div></div>${sales.a.length ? '<button class="btn o" data-copylist="sales">Copy list for Excel</button>' : ""}${sales.a.map(o => `<div class="row"><div><h3>${o.names.map(esc).join(", ")}</h3><small>${esc(o.hid)} · ${esc(o.level)} · ${esc(o.m)}<br>${num(o.q)} × ${rs(o.p)}${o.by ? " · confirmed by " + esc(o.by) : ""}</small></div><b>${rs(o.total)}</b></div>`).join("") || card("No confirmed tickets yet")}` : '<p class="m">Loading</p>'}</div>`; },
 agt: () => top("Gate check") + `<div class="pad"><form id="fGate" novalidate class="gs">${fld("Ticket code","gc","",'autocapitalize="characters" autocomplete="off" placeholder="FI-XXXXXXXX-1"')}${err}<button class="btn">Check ticket</button></form><div id="res"></div></div>`,
-aset: () => { qr = cfg.q || ""; return top("Settings") + `<form class="pad" id="fSet" novalidate><h2>Team payment</h2><small>Used for every event without its own UPI ID, and for UMS.</small>${fld("Team UPI ID","ei",cfg.upi,'autocapitalize="off"')}${file("Team QR code image (optional)","eq","image/*")}${qrBox()}${qr ? '<button type="button" class="lnk" data-do="noqr">Remove QR image</button>' : ""}${fld("UMS monthly fee (₹)","fee",umsFee(),'inputmode="numeric"')}<h2>Contact</h2>${fld("WhatsApp number","mob",cfg.wa,TEL)}<h2>App update</h2><small>This phone has version ${APP_VERSION}. Members on an older version than the number below see an Update button.</small>${fld("Newest version number","ver",cfg.ver || APP_VERSION,'inputmode="numeric"')}${fld("Update link","ulink",cfg.link,'type="url" autocapitalize="off" placeholder="https://"')}${err}<button class="btn">Save</button></form>`; }
+aset: () => { qr = cfg.q || ""; return top("Settings") + `<form class="pad" id="fSet" novalidate><h2>Team payment</h2><small>Used for every event without its own UPI ID, and for UMS.</small>${fld("Team UPI ID","ei",cfg.upi,'autocapitalize="off"')}${file("Team QR code image (optional)","eq","image/*")}${qrBox()}${qr ? '<button type="button" class="lnk" data-do="noqr">Remove QR image</button>' : ""}${fld("UMS monthly fee (₹)","fee",umsFee(),'inputmode="numeric"')}<h2>Contact</h2>${fld("WhatsApp number","mob",cfg.wa,TEL)}<h2>Phone notifications</h2>${fld("Notification server link","psh",cfg.push,'type="url" autocapitalize="off" placeholder="https://"')}<small>${cfg.push ? "On. Members with the Android app get event news, ticket updates and reminders." : "Off until you add the link."}</small><h2>App update</h2><small>This phone has version ${APP_VERSION}. Members on an older version than the number below see an Update button.</small>${fld("Newest version number","ver",cfg.ver || APP_VERSION,'inputmode="numeric"')}${fld("Update link","ulink",cfg.link,'type="url" autocapitalize="off" placeholder="https://"')}${err}<button class="btn">Save</button></form>`; }
 };
 
 // ---------- language ----------
@@ -538,7 +538,7 @@ const draw = keep => {
   document.documentElement.lang = lang; tl($("tabs")); if (!ADMIN.test(k)) tl($("view"));
 };
 // New data must not wipe what someone is typing
-const refresh = () => { if (!$("view").querySelector("form,textarea,#ls")) draw(true); };
+const refresh = () => { syncTopics(); if (!$("view").querySelector("form,textarea,#ls")) draw(true); };
 const go = x => { if (x === v) return; hist.push(v); history.pushState({},""); v = x; if (x === "admin") count(); if (x === "amb") { person = null; loadNewest(); } if (x.startsWith("bk:")) { book = {q:1,g:[]}; seat = 0; loadSeat(x.slice(3)); } if (x === "ums") book = {q:1,g:[]}; if (x === "apy") book = {q:1,g:[]}; if (x === "aur") { book = {q:1,g:[]}; loadUms(month()); } if (x === "asl") loadSold(); if (x === "aac") { accMonth = accMonth || month(); loadAcc(accMonth); } if (x.startsWith("asl:")) loadSales(x.slice(4)); draw(); };
 const tab = x => { hist = []; v = x; draw(); };
 const back = () => hist.length ? history.back() : tab(me ? "home" : "welcome");
@@ -551,8 +551,33 @@ const say = m => { if ($("err")) { $("err").textContent = m; tl($("err")); if (m
 const why = e => { const c = String(e?.code || ""); console.error(e);
   return c.includes("email-already-in-use") ? "This mobile number already has an account." : /invalid-credential|wrong-password|user-not-found/.test(c) ? "Mobile number or password is not right." : /network|unavailable/.test(c) ? "No internet. Please try again." : c.includes("too-many-requests") ? "Too many tries. Please wait a few minutes." : c.includes("operation-not-allowed") ? "Email/Password is not turned on in Firebase." : c.includes("api-key") ? "The Firebase key is not right." : c.includes("permission-denied") ? "You do not have permission for this." : "Something went wrong. Please try again."; };
 
+// ---------- phone notifications ----------
+// Only the Android app has these. Each phone follows topics: everyone, its level, its own account and the events it has tickets for.
+const FCM = window.Capacitor?.Plugins?.FirebaseMessaging;
+const topics = () => { if (!me) return []; const n = levelNo(), a = ["all","l"+n,"u-"+myUid]; if (n >= 4) a.push("get"); orders.forEach(o => { if (o.e !== "ums" && o.st !== "bad" && live(o).d >= today()) a.push(`e-${o.e}-${o.ed || 0}`); }); return [...new Set(a)].map(t => t + "-" + lang); };
+let topicTimer, topicBusy = false;
+const syncTopics = () => { if (!FCM) return; clearTimeout(topicTimer); topicTimer = setTimeout(async () => {
+  if (topicBusy) return syncTopics(); if (!started || (!me && auth.currentUser)) return; // still opening
+  topicBusy = true; const want = topics(); let have = []; try { have = JSON.parse(store("topics") || "[]"); } catch {}
+  try {
+    for (const t of have.filter(t => !want.includes(t))) { await FCM.unsubscribeFromTopic({topic:t}); have = have.filter(x => x !== t); store("topics",JSON.stringify(have)); }
+    for (const t of want.filter(t => !have.includes(t))) { await FCM.subscribeToTopic({topic:t}); have.push(t); store("topics",JSON.stringify(have)); }
+  } catch (e) { console.error(e); } finally { topicBusy = false; }
+},1500); };
+let asked = false;
+const askPush = async () => { if (!FCM || asked) return; asked = true; try { await FCM.createChannel({id:"news",name:"Events and tickets",importance:4,visibility:1}); await FCM.requestPermissions(); } catch (e) { console.error(e); } };
+const openPush = x => { if (!/^(home|events|tickets|notes|ums|(tk|e):[\w-]+)$/.test(x || "")) x = "notes"; if (!me) { wantPage = x; return; } if (TABS.some(t => t[0] === x)) tab(x); else { if (v !== x) go(x); } };
+FCM?.addListener("notificationActionPerformed", e => openPush(e?.notification?.data?.go));
+// Sends through the notification server. Saving never waits for it or fails because of it.
+const send = async (to,text,target="notes") => { if (!cfg.push) return; try {
+  const r = await fetch(cfg.push,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer " + await auth.currentUser.getIdToken()},body:JSON.stringify({to,text,go:target})});
+  if (!r.ok) throw new Error(await r.text());
+} catch (e) { console.error(e); setTimeout(() => pop("Saved, but phones were not notified","Check the notification server link in Settings."),4000); } };
+const toTopic = t => t === "Everyone" ? "all" : t === "GET Team and above" ? "get" : "l" + LEVELS.indexOf(t);
+const all3 = (t,b) => ({en:[t,b],bn:[t,b],hi:[t,b]});
+
 // ---------- live data ----------
-const stop = () => { subs.forEach(u => u()); subs = []; me = null; admin = false; E = []; notices = []; orders = []; waiting = []; umsPaid = null; sales = null; umsRep = null; sold = {}; acc = null; accMonth = ""; newest = []; volume = null; admins = []; counts = null; person = null; };
+const stop = () => { syncTopics(); subs.forEach(u => u()); subs = []; me = null; admin = false; E = []; notices = []; orders = []; waiting = []; umsPaid = null; sales = null; umsRep = null; sold = {}; acc = null; accMonth = ""; newest = []; volume = null; admins = []; counts = null; person = null; };
 const listen = (ref,fn) => subs.push(onSnapshot(ref,fn,e => console.error(e)));
 const rows = q => q.docs.map(d => ({...d.data(),id:d.id}));
 const count = async () => { try { const r = await Promise.all(["members","users"].map(c => getCountFromServer(collection(db,c)))); counts = r.map(x => x.data().count); refresh(); } catch (e) { console.error(e); } };
@@ -578,7 +603,7 @@ const enter = async user => {
   let adminList = false;
   listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); listen(query(collection(db,"orders"),where("st","==","wait"),limit(200)), q => { waiting = rows(q).sort((a,b) => secs(a.at) - secs(b.at)); refresh(); }); } refresh(); });
   if (me.lang !== lang) updateDoc(ref,{lang}).catch(console.error);
-  tab("home"); if (wantPage) { const w = wantPage; wantPage = ""; go(w); }
+  tab("home"); askPush(); if (wantPage) { const w = wantPage; wantPage = ""; TABS.some(t => t[0] === w) ? tab(w) : go(w); }
 };
 window.appReady = true;
 const splash = new Promise(r => setTimeout(r,1500));
@@ -609,7 +634,7 @@ const keepTyped = () => document.querySelectorAll("[data-keep]").forEach(i => { 
 
 // ---------- saving ----------
 const batched = async items => { for (let i = 0; i < items.length; i += 400) { const b = writeBatch(db); items.slice(i,i+400).forEach(([c,id,data]) => b.set(doc(db,c,id),data,{merge:true})); await b.commit(); } };
-const notify = (t,b,to="Everyone") => addDoc(collection(db,"notices"),{t,b,to,at:serverTimestamp()});
+const notify = async (t,b,to="Everyone",text=all3(t,b),target="notes") => { await addDoc(collection(db,"notices"),{t,b,to,at:serverTimestamp()}); send(toTopic(to),text,target); };
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
 const placeDoc = o => { const b = lsd() || {}; return {g:"lsd",n:"LSD " + o.pl,x:b.x || "",pr:b.pr || [],u:!!b.u,c:b.c || RULES[0],max:b.max ?? 0,pm:"upi",q:"",...o}; };
 const newPass = () => $("p1").value.length < 8 ? "Use at least 8 characters for the password." : $("p1").value !== $("p2").value ? "The two passwords do not match." : "";
@@ -660,10 +685,10 @@ async fEv(form) {
   if (!n || (id !== "lsd" && (!d || !t))) return say("Enter the name, date and time."); if (pr.some(p => p <= 0)) return say("Enter a price for every level."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID.");
   const data = {n,d,t,ven:val("ev"),x:val("ex"),upi,q:qr,pr,ed:edition(old),u:$("eu").checked,c:$("ec").value,max:Math.max(0,Math.floor(+$("emx").value) || 0),pm:id === "lsd" || upi || qr ? "upi" : "team"}, key = old ? id : newId("n");
   await batched([["events",key,data],...(id === "lsd" ? E.filter(e => e.g).map(e => ["events",e.id,{pr,u:data.u,c:data.c,max:data.max,x:data.x}]) : [])]);
-  if (id !== "lsd") { if (!old || !isOn(old)) await notify("Tickets open: " + n,dt(d) + ", " + t); else if (old.d !== d || old.t !== t) await notify("Date changed: " + n,"Now " + dt(d) + ", " + t); }
+  if (id !== "lsd") { if (!old || !isOn(old)) await notify("Tickets open: " + n,dt(d) + ", " + t,"Everyone",{en:["Tickets open: " + n,dt(d) + ", " + t],bn:["টিকিট শুরু: " + n,dt(d) + ", " + t],hi:["टिकट शुरू: " + n,dt(d) + ", " + t]},"e:"+key); else if (old.d !== d || old.t !== t) await notify("Date changed: " + n,"Now " + dt(d) + ", " + t,"Everyone",{en:["Date changed: " + n,"Now " + dt(d) + ", " + t],bn:["তারিখ বদলেছে: " + n,"এখন " + dt(d) + ", " + t],hi:["तारीख बदली: " + n,"अब " + dt(d) + ", " + t]},"e:"+key); }
   back(); pop("Event saved",n);
 },
-async fVac() { const n = val("vn"), link = val("vl"), had = vac()?.link; if (!n) return say("Enter a name."); if (link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return say("The link must start with https://"); await batched([["events","vac",{n,link,vac:true}]]); if (link && !had) await notify(n + " registration is open","Tap it on the home page to register."); back(); pop("Vacation saved",n); },
+async fVac() { const n = val("vn"), link = val("vl"), had = vac()?.link; if (!n) return say("Enter a name."); if (link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return say("The link must start with https://"); await batched([["events","vac",{n,link,vac:true}]]); if (link && !had) await notify(n + " registration is open","Tap it on the home page to register.","Everyone",{en:[n + " registration is open","Tap it on the home page to register."],bn:[n + " রেজিস্ট্রেশন শুরু","হোম পেজে ট্যাপ করে রেজিস্টার করুন।"],hi:[n + " रजिस्ट्रेशन शुरू","होम पेज पर टैप करके रजिस्टर करें।"]},"home"); back(); pop("Vacation saved",n); },
 async fPl(form) { const id = form.dataset.id, old = E.find(e => e.id === id), pl = val("lp"), d = $("ed").value, t = val("et"), upi = val("ei"); if (!pl) return say("Enter the place."); if (d && !t) return say("Enter the time."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID."); if (d && !canPay(upi,qr)) return say("Enter a UPI ID, or set one for all LSD places first."); const o = {ed:edition(old),pl,n:"LSD " + pl,d,t,ven:val("ev"),upi,q:qr}; await batched([["events",old ? id : newId("l"),old ? o : placeDoc(o)]]); back(); pop("Place saved",pl); },
 async fQuick() { const pl = val("qp"); if (!pl) return pop("Enter the place name"); if (places().some(e => norm(e.pl) === norm(pl))) return pop("This place is already here",pl); await batched([["events",newId("l"),placeDoc({pl,d:"",t:"9:00 AM",ven:"",upi:"",ed:""})]]); draw(true); $("qp").focus(); pop("Box added",pl); },
 async fFind() {
@@ -674,7 +699,7 @@ async fFind() {
 },
 async fMsg() { const t = val("mh"), b = val("mb"), to = $("mt").value; if (!t || !b) return say("Enter a title and message."); await notify(t,b,to); back(); pop("Message sent","To: " + to); },
 async fAdm() { const m = digits($("mob").value); if (!okMobile(m)) return say("Enter a valid 10-digit mobile number."); const u = (await getDocs(query(collection(db,"users"),where("m","==",m)))).docs[0]; if (!u) return say("No account uses this number."); if (admins.length > 5) return say("You have already added 5 people."); await setDoc(doc(db,"admins",u.id),{name:u.data().name,m}); draw(); pop("Admin added",u.data().name); },
-async fSet() { const m = digits($("mob").value), upi = val("ei"), ums = Math.round(+val("fee").replace(/,/g,"")); if (m && !okMobile(m)) return say("Enter a valid 10-digit mobile number."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID."); if (!(ums > 0)) return say("Enter the UMS fee."); const ver = Math.floor(+val("ver")) || APP_VERSION, link = val("ulink"); if (link && !/^https:\/\/\S+\.\S+$/.test(link)) return say("The link must start with https://"); await setDoc(doc(db,"settings","app"),{wa:m,upi,q:qr,ums,ver,link},{merge:true}); back(); pop("Settings saved"); },
+async fSet() { const m = digits($("mob").value), upi = val("ei"), ums = Math.round(+val("fee").replace(/,/g,"")); if (m && !okMobile(m)) return say("Enter a valid 10-digit mobile number."); if (upi && !okUpi(upi)) return say("Enter a valid UPI ID."); if (!(ums > 0)) return say("Enter the UMS fee."); const ver = Math.floor(+val("ver")) || APP_VERSION, link = val("ulink"), push = val("psh"); if (push && !/^https:\/\/[\w.-]+\.workers\.dev\/?$/.test(push)) return say("The notification link should end with .workers.dev"); if (link && !/^https:\/\/\S+\.\S+$/.test(link)) return say("The link must start with https://"); await setDoc(doc(db,"settings","app"),{wa:m,upi,q:qr,ums,ver,link,push},{merge:true}); back(); pop("Settings saved"); },
 async fCoach() { await updateDoc(doc(db,"users",auth.currentUser.uid),{coach:val("cn"),club:val("cc")}); back(); pop("Coach saved"); },
 async fDel() {
   const u = auth.currentUser, id = me.id; if (!$("p0").value) return say("Enter your password."); if (!navigator.onLine) return say("No internet. Please try again.");
@@ -720,8 +745,8 @@ const DO = {
     const w = writeBatch(db); if (p.uid) { w.delete(doc(db,"users",p.uid)); w.delete(doc(db,"claims",p.id)); } if (off) { w.delete(doc(db,"members",p.id)); w.delete(doc(db,"volumes",p.id)); }
     await w.commit(); person = null; newest = newest.filter(n => n.uid !== p.uid); draw(); pop("Member removed",p.name);
   },
-  async confirm(id) { const o = waiting.find(o => o.id === id), b = writeBatch(db); if (!o) return; b.update(doc(db,"orders",id),{st:"ok",done:serverTimestamp(),by:me.name}); if (o.e === "ums") b.set(doc(db,"ums",o.uid + "_" + o.mo),{o:id}); await b.commit(); pop("Confirmed",o.name + ", " + o.en); },
-  async refuse(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again"; return; } const o = waiting.find(o => o.id === id), w = writeBatch(db); if (!o) return; w.update(doc(db,"orders",id),{st:"bad",done:serverTimestamp(),by:me.name}); w.update(doc(db,"seats",o.uid + "_" + (o.e === "ums" ? "ums-" + o.mo : o.e + "-" + (o.ed || ""))),{q:increment(-o.q)}); w.delete(doc(db,"utrs",o.utr)); await w.commit(); pop("Marked as not found",o.name); },
+  async confirm(id) { const o = waiting.find(o => o.id === id), b = writeBatch(db); if (!o) return; b.update(doc(db,"orders",id),{st:"ok",done:serverTimestamp(),by:me.name}); if (o.e === "ums") b.set(doc(db,"ums",o.uid + "_" + o.mo),{o:id}); await b.commit(); pop("Confirmed",o.name + ", " + o.en); send("u-"+o.uid,o.e === "ums" ? {en:["Recharge confirmed",o.en],bn:["রিচার্জ কনফার্ম হয়েছে",o.en],hi:["रिचार्ज कन्फ़र्म हुआ",o.en]} : {en:["Ticket confirmed",o.en + ", " + dt(o.d)],bn:["টিকিট কনফার্ম হয়েছে",o.en + ", " + dt(o.d)],hi:["टिकट कन्फ़र्म हुआ",o.en + ", " + dt(o.d)]},o.e === "ums" ? "ums" : "tk:"+id); },
+  async refuse(id,b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again"; return; } const o = waiting.find(o => o.id === id), w = writeBatch(db); if (!o) return; w.update(doc(db,"orders",id),{st:"bad",done:serverTimestamp(),by:me.name}); w.update(doc(db,"seats",o.uid + "_" + (o.e === "ums" ? "ums-" + o.mo : o.e + "-" + (o.ed || ""))),{q:increment(-o.q)}); w.delete(doc(db,"utrs",o.utr)); await w.commit(); pop("Marked as not found",o.name); send("u-"+o.uid,{en:["Payment not found",o.en + ". Please check the UTR and submit again."],bn:["পেমেন্ট পাওয়া যায়নি",o.en + "। UTR মিলিয়ে আবার জমা দিন।"],hi:["पेमेंट नहीं मिला",o.en + "। UTR जाँचकर फिर से जमा करें।"]},o.e === "ums" ? "ums" : "tk:"+id); },
   async noqr(x,b) { qr = ""; $("qrs").innerHTML = ""; b.remove(); },
   load: loadList,
   async del(id,b) { if ((await getDocs(query(collection(db,"orders"),where("e","==",id),limit(1)))).docs.length) return say("Tickets are already booked here, so it cannot be removed."); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to remove"; return; } await deleteDoc(doc(db,"events",id)); back(); pop("Removed"); },
@@ -735,7 +760,7 @@ $("app").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.go) go(d.go); else if (d.tab) tab(d.tab); else if ("back" in d) back();
   else if (d.eye) { const i = $(d.eye), h = i.type === "password"; i.type = h ? "text" : "password"; b.textContent = h ? "Hide" : "Show"; tl(b); }
-  else if (d.lang) { lang = d.lang; store("lang",lang); draw(true); if (me) updateDoc(doc(db,"users",auth.currentUser.uid),{lang}).catch(console.error); }
+  else if (d.lang) { lang = d.lang; store("lang",lang); draw(true); syncTopics(); if (me) updateDoc(doc(db,"users",auth.currentUser.uid),{lang}).catch(console.error); }
   else if (d.act === "out") busy(b, () => signOut(auth));
   else if (d.q) { keepTyped(); book.q += +d.q; draw(true); }
   else if (d.un) { book.un = d.un === "1"; draw(true); }
