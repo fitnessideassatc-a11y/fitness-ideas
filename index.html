@@ -117,11 +117,12 @@ const STARTER = [
   {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
 ];
 
-const APP_VERSION = 9; // raise by 1 with every new app version
+const APP_VERSION = 10; // raise by 1 with every new app version
 
 const PLAY_BUILD = false; // the Play Store build turns this on. A Play app may only send people to Google Play for updates.
+// UMS includes online meetings, so Google Play does not allow a UPI payment for it inside the app. Members pay it on the website (index.html?ums=1); the Play Store build shows only the status.
 const SITE = "https://fitnessideassatc-a11y.github.io/fitness-ideas/";
-const MAIL = ""; // support email, shown to people who cannot sign in
+const MAIL = "fitnessideassatc@gmail.com"; // support email, shown to people who cannot sign in
 
 // ---------- helpers ----------
 const $ = i => document.getElementById(i);
@@ -139,7 +140,7 @@ const PATHS = {card:"M3 6h18v13H3zM3 10h18",home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z"
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 
 // ---------- state ----------
-let wantDelete = new URLSearchParams(location.search).has("delete"); // opened from the account deletion web page
+let wantPage = ((q) => q.has("delete") ? "del" : q.has("ums") ? "ums" : "")(new URLSearchParams(location.search)); // web links that open one page after sign in
 let v = "splash", hist = [], f = {}, lang = ["en","bn","hi"].includes(store("lang")) ? store("lang") : "en";
 let myUid = "", me = null, admin = false, joining = false, found = null, qr = "", subs = [], started = false;
 let umsRep = null, sold = {}, acc = null, accMonth = "", newest = [];
@@ -211,7 +212,7 @@ const qrSvg = text => {
   let path = ""; M.forEach((a,y) => a.forEach((d,x) => { if (d) path += `M${x} ${y}h1v1h-1z`; })); return `<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="QR code" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n+6}v${n+6}h-${n+6}z"/><path d="${path}"/></svg>`;
 };
 const upiLink = (p,total,note) => `upi://pay?pa=${encodeURIComponent(p.upi).replace("%40","@")}&pn=${encodeURIComponent("Fitness Ideas")}&am=${total}&cu=INR&tn=${encodeURIComponent(note)}`;
-const payBox = (p,total,note) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:14px"><h2>Pay ${rs(total)}</h2>${p.q ? `<img class="uqr" src="${esc(p.q)}" alt="Payment QR code">` : qrSvg(upiLink(p,total,note))}${p.upi ? `<div class="cp"><strong>${esc(p.upi)}</strong><button type="button" data-copy="${esc(p.upi)}">Copy</button></div><a class="btn" href="${esc(upiLink(p,total,note))}">Pay with a UPI app</a>` : ""}<small>After you pay, find the 12-digit UTR number in your UPI app and enter it below.</small></section>${fld("UTR number (12 digits)","utr",book.utr,'data-keep inputmode="numeric" maxlength="12" autocomplete="off"')}`;
+const payBox = (p,total,note) => `<section class="sec" style="padding-bottom:18px;display:grid;gap:14px"><h2>Pay ${rs(total)}</h2>${p.upi ? qrSvg(upiLink(p,total,note)) : `<img class="uqr" src="${esc(p.q)}" alt="Payment QR code">`}${p.upi ? `<div class="cp"><strong>${esc(p.upi)}</strong><button type="button" data-copy="${esc(p.upi)}">Copy</button></div><a class="btn" href="${esc(upiLink(p,total,note))}">Pay with a UPI app</a>` : ""}<small>After you pay, find the 12-digit UTR number in your UPI app and enter it below.</small></section>${fld("UTR number (12 digits)","utr",book.utr,'data-keep inputmode="numeric" maxlength="12" autocomplete="off"')}`;
 
 // ---------- pieces ----------
 const logo = '<img src="logo.png" alt="Fitness Ideas logo" width="372" height="362">';
@@ -260,20 +261,20 @@ tickets: () => { const a = orders.filter(o => o.e !== "ums"); return top("My tic
 tk: id => { const o = orders.find(o => o.id === id); if (!o) return top("Ticket") + '<div class="pad"></div>'; const e = live(o);
   return top(o.q > 1 ? "Tickets" : "Ticket") + `<div class="pad">${o.st === "ok" ? o.names.map((n,i) => `<article class="tk"><div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><div class="b"><h1>${esc(n)}</h1>${dl([["Date",dt(e.d)],["Time",e.t],["Venue",e.ven || "To be announced"],...(i ? [["Booked by",o.name]] : [["Level",o.level]]),["Member ID",o.hid],["Paid",rs(o.p)]])}</div><hr><div class="b c">${qrSvg(code(o,i))}<strong>${code(o,i)}</strong>${o.used?.[i] ? '<span class="pill bad" style="justify-self:center">Already used</span>' : ""}</div></article>`).join("") : `<div class="po"><b>${esc(o.en)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div><span>${pill(o)}</span>${dl([["Tickets",o.q],["Amount",rs(o.total)],["UTR",o.utr]])}<p>${o.st === "wait" ? "Your QR ticket comes here after the team checks your payment." : "The team could not find this payment. Please check the UTR and book again."}</p>${o.st === "bad" ? `<button class="btn" data-go="bk:${esc(o.e)}">Book again</button>` : ""}`}</div>`; },
 bk: id => { const e = E.find(x => x.id === id), p = priceOf(e), to = payTo(e); if (!e || !isOn(e) || !p || !(to.upi || to.q)) return top("Book ticket") + `<div class="pad">${card("Ticket booking opens soon")}</div>`;
-  if (e.u && umsNeeded() && !umsPaid) return top("Book ticket") + `<div class="pad">${umsWait() ? card("Your recharge is being checked","You can book after the team confirms it.") : card("Recharge needed first","Complete this month's UMS to book this ticket.") + '<button class="btn" data-go="ums">Go to recharge</button>'}</div>`;
+  if (e.u && umsNeeded() && !umsPaid) return top("Book ticket") + `<div class="pad">${umsWait() ? card("Your recharge is being checked","You can book after the team confirms it.") : card("Recharge needed first","Complete this month's UMS to book this ticket.") + '<button class="btn" data-go="ums">' + (PLAY_BUILD ? "View recharge status" : "Go to recharge") + "</button>"}</div>`;
   const left = e.max ? e.max - seat : 50; if (left < 1) return top("Book ticket") + `<div class="pad">${card("You already have all your tickets",`Up to ${e.max} per person.`)}<button class="btn" data-tab="tickets">View tickets</button></div>`;
   book.q = Math.min(book.q,left); const self = !orders.some(o => same(o,e) && o.st !== "bad"), extra = self ? book.q-1 : book.q;
   return top("Book ticket") + `<form class="pad" id="fBook" data-id="${esc(id)}" novalidate><div class="po"><b>${esc(e.n)}</b><i>${dt(e.d)}, ${esc(e.t)}</i></div>${dl([["Member ID",me.id],["Name",me.name],["Level",me.level]])}<dl><div><dt>Your price</dt><dd style="font-size:22px">${rs(p)}</dd></div></dl>
 <div class="qn"><span>Tickets${e.max ? `<small style="display:block;font-weight:400">Up to ${e.max} per person</small>` : ""}</span><button type="button" data-q="-1" aria-label="One less"${book.q < 2 ? " disabled" : ""}>−</button><output>${book.q}</output><button type="button" data-q="1" aria-label="One more"${book.q >= left ? " disabled" : ""}>+</button></div>
 ${Array.from({length:extra},(_,i) => fld(e.max === 2 ? "Spouse full name" : `Guest ${i+1} name (optional)`,"g"+i,book.g[i] || "","data-keep")).join("")}${payBox(to,p*book.q,e.n + " " + me.id)}${err}<button class="btn">Submit for checking</button><small>The team checks your payment, then your QR ticket comes here.</small></form>`; },
 ums: () => { const to = {upi:cfg.upi,q:cfg.q}, h = top("Monthly recharge"); if (!umsNeeded()) return h + `<div class="pad">${card("Not needed for your level","The monthly recharge is for GET Team and above.")}</div>`;
-  const box = `<div class="row" style="display:grid;gap:10px;padding:18px"><span>${umsPill()}</span><h1>${rs(umsFee())}</h1><p>Universal Membership Recharge for ${monthName()}. Pay by the 10th of every month.</p></div>`;
-  return h + (umsPaid ? `<div class="pad">${box}<button class="btn" data-tab="events">Browse events</button></div>` : umsWait() ? `<div class="pad">${box}${dl([["UTR",umsWait().utr]])}<p>The team is checking your payment.</p></div>` : !(to.upi || to.q) ? `<div class="pad">${box}${card("Payment opens soon")}</div>` : `<form class="pad" id="fUms" novalidate>${box}${payBox(to,umsFee(),"UMS " + me.id)}${err}<button class="btn">Submit for checking</button></form>`); },
+  const box = `<div class="row" style="display:grid;gap:10px;padding:18px"><span>${umsPill()}</span><h1>${PLAY_BUILD ? monthName() : rs(umsFee())}</h1><p>Universal Membership Recharge for ${monthName()}. Pay by the 10th of every month.</p></div>`;
+  return h + (umsPaid ? `<div class="pad">${box}<button class="btn" data-tab="events">Browse events</button></div>` : umsWait() ? `<div class="pad">${box}${dl([["UTR",umsWait().utr]])}<p>The team is checking your payment.</p></div>` : PLAY_BUILD ? `<div class="pad">${box}${card("Not completed yet","Your organizer will help you with this month's recharge.")}${cfg.wa || MAIL ? '<button class="btn o" data-go="talk">Talk To Us</button>' : ""}</div>` : !(to.upi || to.q) ? `<div class="pad">${box}${card("Payment opens soon")}</div>` : `<form class="pad" id="fUms" novalidate>${box}${payBox(to,umsFee(),"UMS " + me.id)}${err}<button class="btn">Submit for checking</button></form>`); },
 me: () => `<header class="top dark"><h2>Profile</h2><span class="chip"><b>${esc(me.name[0])}</b><span>${esc(me.name.split(" ")[0])}</span></span></header><div class="pad">
 <section class="sec" style="padding-bottom:18px">${who()}<button class="btn o" data-go="edit">Edit Profile</button></section>
 <section class="sec"><h2>Wellness Tools</h2><p>Track and manage your physical wellness metrics.</p>${li("BMI Calculator","Calculate and monitor your BMI.",'data-go="bmi"')}</section>
 <section class="sec"><h2>Account</h2><p>Passwords and app preferences.</p>${li("Change Password","Update your account password.",'data-go="pass"')}${li("Switch Language","Choose your preferred language.",'data-go="lang"',`<span class="pill">${LANGS.find(l => l[0] === lang)[1]}</span>`)}<a class="li" href="${SITE}privacy.html" target="_blank" rel="noopener"><div><h3>Privacy Policy</h3><small>What we keep and why.</small></div>${ic("back")}</a>${li("Delete Account","Remove your account and your details.",'data-go="del"')}</section>
-<section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}${umsNeeded() ? li("Universal Recharge (UMS)","View the recharge and pay your monthly fee.",'data-go="ums"') : ""}</section>
+<section class="sec"><h2>Events</h2><p>Your tickets.</p>${li("My Events","View your tickets and attended events.",'data-tab="tickets"')}${umsNeeded() ? li("Universal Recharge (UMS)",PLAY_BUILD ? "See if this month is completed." : "View the recharge and pay your monthly fee.",'data-go="ums"') : ""}</section>
 <section class="sec"><h2>Help & Support</h2><p>Contact the organizer.</p>${cfg.wa || MAIL ? li("Talk To Us","Message the organizer.",'data-go="talk"') : ""}${li("Know My Coach","Your coach name and club code.",'data-go="coach"')}</section>
 ${admin ? `<section class="sec"><h2>Admin</h2><p>Only admins see this.</p>${li("Admin Panel","Events, members and messages.",'data-go="admin"')}</section>` : ""}
 <button class="btn" data-act="out">Sign out</button><small class="c">Version ${APP_VERSION}</small></div>`,
@@ -483,6 +484,10 @@ const WORDS = {
   "Something went wrong. Please try again.": ["কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"],
   "Your organizer can help": ["আয়োজক সাহায্য করবেন", "आयोजक मदद करेंगे"],
   "Tell your organizer your Member ID and mobile number. They clear the old account, then you create it again with a new password.": ["আয়োজককে আপনার Member ID আর মোবাইল নম্বর জানান। তাঁরা পুরনো অ্যাকাউন্ট মুছে দিলে নতুন পাসওয়ার্ড দিয়ে আবার খুলুন।", "आयोजक को अपनी Member ID और मोबाइल नंबर बताएँ। वे पुराना अकाउंट हटा देंगे, फिर नए पासवर्ड से दोबारा बनाएँ।"],
+  "Not completed yet": ["এখনও হয়নি", "अभी पूरा नहीं हुआ"],
+  "Your organizer will help you with this month's recharge.": ["এই মাসের রিচার্জে আয়োজক আপনাকে সাহায্য করবেন।", "इस महीने के रिचार्ज में आयोजक आपकी मदद करेंगे।"],
+  "View recharge status": ["রিচার্জের অবস্থা দেখুন", "रिचार्ज की स्थिति देखें"],
+  "See if this month is completed.": ["এই মাসেরটা হয়েছে কি না দেখুন।", "देखें कि इस महीने का पूरा हुआ या नहीं।"],
   "Email us": ["ইমেল করুন", "ईमेल करें"],
   "Send an email": ["ইমেল করুন", "ईमेल करें"],
   "Message the organizer.": ["আয়োজককে মেসেজ করুন।", "आयोजक को मैसेज करें।"],
@@ -573,11 +578,11 @@ const enter = async user => {
   let adminList = false;
   listen(doc(db,"admins",user.uid), d => { admin = d.exists(); if (admin && !adminList) { adminList = true; listen(collection(db,"admins"), q => { admins = rows(q); refresh(); }); listen(query(collection(db,"orders"),where("st","==","wait"),limit(200)), q => { waiting = rows(q).sort((a,b) => secs(a.at) - secs(b.at)); refresh(); }); } refresh(); });
   if (me.lang !== lang) updateDoc(ref,{lang}).catch(console.error);
-  tab("home"); if (wantDelete) { wantDelete = false; go("del"); }
+  tab("home"); if (wantPage) { const w = wantPage; wantPage = ""; go(w); }
 };
 window.appReady = true;
 const splash = new Promise(r => setTimeout(r,1500));
-onAuthStateChanged(auth, async u => { await splash; started = true; if (joining) return; if (!u) { const was = me; stop(); if (was || v === "splash") tab(wantDelete ? "signin" : "welcome"); return; } if (me && myUid === u.uid) return; try { await enter(u); } catch (e) { stop(); tab("welcome"); pop(why(e)); } });
+onAuthStateChanged(auth, async u => { await splash; started = true; if (joining) return; if (!u) { const was = me; stop(); if (was || v === "splash") tab(wantPage ? "signin" : "welcome"); return; } if (me && myUid === u.uid) return; try { await enter(u); } catch (e) { stop(); tab("welcome"); pop(why(e)); } });
 setTimeout(() => { if (!started && v === "splash") pop("Connecting","Please check your internet."); },9000);
 
 const loadSeat = async id => { try { const d = await getDoc(doc(db,"seats",auth.currentUser.uid + "_" + id + "-" + (E.find(e => e.id === id)?.ed || ""))); const n = d.exists() ? d.data().q : 0; if (n && v === "bk:"+id) { seat = n; keepTyped(); draw(true); } } catch (e) { console.error(e); } };
