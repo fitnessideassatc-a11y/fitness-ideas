@@ -117,7 +117,7 @@ const STARTER = [
   {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
 ];
 
-const APP_VERSION = 11; // raise by 1 with every new app version
+const APP_VERSION = 12; // raise by 1 with every new app version
 
 const PLAY_BUILD = false; // the Play Store build turns this on. A Play app may only send people to Google Play for updates.
 // UMS includes online meetings, so Google Play does not allow a UPI payment for it inside the app. Members pay it on the website (index.html?ums=1); the Play Store build shows only the status.
@@ -318,7 +318,7 @@ apy: () => { const names = [...new Map(waiting.map(o => [o.e,o.en])).entries()],
 asl: id => { if (!id) return top("Tickets sold") + `<div class="pad">${E.filter(e => !e.vac && e.id !== "lsd").sort((a,b) => (b.d||"").localeCompare(a.d||"")).map(e => row("tk",esc(e.n),dt(e.d) + (sold[e.id] ? `<br>${num(sold[e.id])} ${sold[e.id] === 1 ? "booking" : "bookings"}` : ""),"asl:"+e.id)).join("")}</div>`;
   const cur = sales?.id === id ? sales : null; return top("Tickets sold") + `<div class="pad"><h1>${esc(cur?.n || E.find(x => x.id === id.split("~")[0])?.n || "Event")}</h1>${cur?.eds.length > 1 ? `<label><span>Event date</span><select id="sed">${cur.eds.map(([k,d]) => `<option value="${esc(k)}"${k === cur.ed ? " selected" : ""}>${dt(d)}</option>`).join("")}</select></label>` : cur ? `<p class="m">${dt(cur.eds[0]?.[1])}</p>` : ""}${sales?.id === id ? `<div class="st"><div><b>${num(sales.a.reduce((n,o) => n+o.q,0))}</b><small>Tickets</small></div><div><b>${rs(sales.a.reduce((n,o) => n+o.total,0))}</b><small>Collected</small></div></div>${sales.a.length ? '<button class="btn o" data-copylist="sales">Copy list for Excel</button>' : ""}${sales.a.map(o => `<div class="row"><div><h3>${o.names.map(esc).join(", ")}</h3><small>${esc(o.hid)} · ${esc(o.level)} · ${esc(o.m)}<br>${num(o.q)} × ${rs(o.p)}${o.by ? " · confirmed by " + esc(o.by) : ""}</small></div><b>${rs(o.total)}</b></div>`).join("") || card("No confirmed tickets yet")}` : '<p class="m">Loading</p>'}</div>`; },
 agt: () => top("Gate check") + `<div class="pad"><form id="fGate" novalidate class="gs">${fld("Ticket code","gc","",'autocapitalize="characters" autocomplete="off" placeholder="FI-XXXXXXXX-1"')}${err}<button class="btn">Check ticket</button></form><div id="res"></div></div>`,
-aset: () => { qr = cfg.q || ""; return top("Settings") + `<form class="pad" id="fSet" novalidate><h2>Team payment</h2><small>Used for every event without its own UPI ID, and for UMS.</small>${fld("Team UPI ID","ei",cfg.upi,'autocapitalize="off"')}${file("Team QR code image (optional)","eq","image/*")}${qrBox()}${qr ? '<button type="button" class="lnk" data-do="noqr">Remove QR image</button>' : ""}${fld("UMS monthly fee (₹)","fee",umsFee(),'inputmode="numeric"')}<h2>Contact</h2>${fld("WhatsApp number","mob",cfg.wa,TEL)}<h2>Phone notifications</h2>${fld("Notification server link","psh",cfg.push,'type="url" autocapitalize="off" placeholder="https://"')}<small>${cfg.push ? "On. Members with the Android app get event news, ticket updates and reminders." : "Off until you add the link."}</small><h2>App update</h2><small>This phone has version ${APP_VERSION}. Members on an older version than the number below see an Update button.</small>${fld("Newest version number","ver",cfg.ver || APP_VERSION,'inputmode="numeric"')}${fld("Update link","ulink",cfg.link,'type="url" autocapitalize="off" placeholder="https://"')}${err}<button class="btn">Save</button></form>`; }
+aset: () => { qr = cfg.q || ""; return top("Settings") + `<form class="pad" id="fSet" novalidate><h2>Team payment</h2><small>Used for every event without its own UPI ID, and for UMS.</small>${fld("Team UPI ID","ei",cfg.upi,'autocapitalize="off"')}${file("Team QR code image (optional)","eq","image/*")}${qrBox()}${qr ? '<button type="button" class="lnk" data-do="noqr">Remove QR image</button>' : ""}${fld("UMS monthly fee (₹)","fee",umsFee(),'inputmode="numeric"')}<h2>Contact</h2>${fld("WhatsApp number","mob",cfg.wa,TEL)}<h2>Phone notifications</h2>${fld("Notification server link","psh",cfg.push,'type="url" autocapitalize="off" placeholder="https://"')}<small>${cfg.push ? "On. Members with the Android app get event news, ticket updates and reminders." : "Off until you add the link."}</small><button type="button" class="btn o" data-do="checkpush">Check notifications</button><div id="chk"></div><h2>App update</h2><small>This phone has version ${APP_VERSION}. Members on an older version than the number below see an Update button.</small>${fld("Newest version number","ver",cfg.ver || APP_VERSION,'inputmode="numeric"')}${fld("Update link","ulink",cfg.link,'type="url" autocapitalize="off" placeholder="https://"')}${err}<button class="btn">Save</button></form>`; }
 };
 
 // ---------- language ----------
@@ -565,14 +565,14 @@ const syncTopics = () => { if (!FCM) return; clearTimeout(topicTimer); topicTime
   } catch (e) { console.error(e); } finally { topicBusy = false; }
 },1500); };
 let asked = false;
-const askPush = async () => { if (!FCM || asked) return; asked = true; try { await FCM.createChannel({id:"news",name:"Events and tickets",importance:4,visibility:1}); await FCM.requestPermissions(); } catch (e) { console.error(e); } };
+const askPush = async () => { if (!FCM || asked) return; asked = true; await FCM.createChannel({id:"news",name:"Events and tickets",importance:4,visibility:1}).catch(console.error); await FCM.requestPermissions().catch(console.error); };
 const openPush = x => { if (!/^(home|events|tickets|notes|ums|(tk|e):[\w-]+)$/.test(x || "")) x = "notes"; if (!me) { wantPage = x; return; } if (TABS.some(t => t[0] === x)) tab(x); else { if (v !== x) go(x); } };
 FCM?.addListener("notificationActionPerformed", e => openPush(e?.notification?.data?.go));
 // Sends through the notification server. Saving never waits for it or fails because of it.
 const send = async (to,text,target="notes") => { if (!cfg.push) return; try {
   const r = await fetch(cfg.push,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer " + await auth.currentUser.getIdToken()},body:JSON.stringify({to,text,go:target})});
   if (!r.ok) throw new Error(await r.text());
-} catch (e) { console.error(e); setTimeout(() => pop("Saved, but phones were not notified","Check the notification server link in Settings."),4000); } };
+} catch (e) { console.error(e); setTimeout(() => pop("Saved, but phones were not notified","Open Settings and tap Check notifications."),4000); } };
 const toTopic = t => t === "Everyone" ? "all" : t === "GET Team and above" ? "get" : "l" + LEVELS.indexOf(t);
 const all3 = (t,b) => ({en:[t,b],bn:[t,b],hi:[t,b]});
 
@@ -736,6 +736,18 @@ const loadList = async k => {
   await batched(out); draw(); pop(`${num(out.length)} saved`, bad ? `${num(bad)} rows skipped. Check their ID, level, date or UPI ID.` : "All rows are in.");
 };
 const DO = {
+  // Tests each step on this phone and shows where it stops. The test goes only to the person who taps.
+  async checkpush() {
+    const out = [], show = () => { $("chk").innerHTML = out.map(([ok,t]) => `<div class="row"><span class="pill ${ok ? "ok" : "bad"}">${ok ? "OK" : "Stopped"}</span><div><small>${esc(t)}</small></div></div>`).join(""); $("chk").lastElementChild.scrollIntoView({block:"center"}); };
+    const add = (ok,t) => { out.push([ok,t]); show(); return ok; }, msg = e => String(e?.message || e).slice(0,250);
+    const within = p => Promise.race([p,new Promise((y,n) => setTimeout(() => n(new Error("No answer in 15 seconds")),15000))]);
+    if (add(!!FCM,FCM ? "This app can receive notifications" : window.Capacitor?.isNativePlatform?.() ? "This app was built without notifications. Install the newest app." : "Open this in the Android app, not in a browser")) {
+      try { const c = await within(FCM.requestPermissions()); add(c.receive === "granted",c.receive === "granted" ? "Notifications are allowed on this phone" : "Notifications are blocked. Turn them on in the phone settings for Fitness Ideas."); } catch (e) { add(false,"Permission: " + msg(e)); }
+      try { const a = topics(); for (const t of a) await within(FCM.subscribeToTopic({topic:t})); store("topics",JSON.stringify(a)); add(true,"This phone is connected to Google (" + a.length + " groups)"); } catch (e) { add(false,"Connecting to Google: " + msg(e)); }
+    }
+    const link = val("psh"); if (!link) return add(false,"The notification server link is empty"); if (link !== (cfg.push || "")) return add(false,"Tap Save first, then check again");
+    try { const r = await within(fetch(link,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer " + await auth.currentUser.getIdToken(true)},body:JSON.stringify({to:"u-"+myUid,text:all3("Fitness Ideas","Notifications are working."),go:"notes"})})), t = await r.text(); let x = t; try { x = JSON.parse(t).text; } catch {} add(r.ok,r.ok ? "The server sent a test. It should reach this phone in a few seconds." : "Server " + r.status + ": " + String(x).slice(0,300)); } catch (e) { add(false,"Reaching the server: " + msg(e)); }
+  },
   async open(uid) { person = newest.find(p => p.uid === uid) || null; draw(); },
   async remove(x,b) {
     const p = person, off = !p.uid || $("offlist").checked;
