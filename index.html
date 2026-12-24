@@ -117,7 +117,7 @@ const STARTER = [
   {id:"dev",n:"Development Academy",max:0,u:false},{id:"lsd",n:"Lifestyle Day (LSD)",max:0,u:false,pm:"upi"},{id:"vac",n:"Sundarban Escape",vac:true,link:""}
 ];
 
-const APP_VERSION = 14; // raise by 1 with every new app version
+const APP_VERSION = 15; // raise by 1 with every new app version
 
 const PLAY_BUILD = false; // the Play Store build turns this on. A Play app may only send people to Google Play for updates.
 // UMS includes online meetings, so Google Play does not allow a UPI payment for it inside the app. Members pay it on the website (index.html?ums=1); the Play Store build shows only the status.
@@ -560,13 +560,14 @@ const why = e => { const c = String(e?.code || ""); console.error(e);
 // Only the Android app has these. Each phone follows topics: everyone, its level, its own account and the events it has tickets for.
 const FCM = window.Capacitor?.Plugins?.FirebaseMessaging;
 const topics = () => { if (!me) return []; const n = levelNo(), a = ["all","l"+n,"u-"+myUid]; if (n >= 4) a.push("get"); orders.forEach(o => { if (o.e !== "ums" && o.st !== "bad" && live(o).d >= today()) a.push(`e-${o.e}-${o.ed || 0}`); }); return [...new Set(a)].map(t => t + "-" + lang); };
-let topicTimer, topicBusy = false;
+let topicTimer, topicBusy = false, topicFresh = false; // the first time after opening, follow everything again: Google forgets a phone after a reinstall or a long break
 const syncTopics = () => { if (!FCM) return; clearTimeout(topicTimer); topicTimer = setTimeout(async () => {
   if (topicBusy) return syncTopics(); if (!started || (!me && auth.currentUser)) return; // still opening
   topicBusy = true; const want = topics(); let have = []; try { have = JSON.parse(store("topics") || "[]"); } catch {}
   try {
     for (const t of have.filter(t => !want.includes(t))) { await FCM.unsubscribeFromTopic({topic:t}); have = have.filter(x => x !== t); store("topics",JSON.stringify(have)); }
-    for (const t of want.filter(t => !have.includes(t))) { await FCM.subscribeToTopic({topic:t}); have.push(t); store("topics",JSON.stringify(have)); }
+    for (const t of want.filter(t => !topicFresh || !have.includes(t))) { await FCM.subscribeToTopic({topic:t}); if (!have.includes(t)) have.push(t); store("topics",JSON.stringify(have)); }
+    if (me) topicFresh = true;
   } catch (e) { console.error(e); } finally { topicBusy = false; }
 },1500); };
 let asked = false;
