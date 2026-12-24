@@ -51,11 +51,19 @@ jobs:
             "appName": "Fitness Ideas",
             "webDir": "www",
             "backgroundColor": "#000000",
-            "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" } }
+            "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" }, "FirebaseMessaging": { "presentationOptions": ["alert", "sound", "badge"] } }
           }
           JSON
           npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8 sharp
+          # Phone notifications need google-services.json beside index.html. Without it the app still builds, only without notifications.
+          if [ -f ../google-services.json ]; then
+            node -e "const p=require('../google-services.json').client.map(c=>c.client_info.android_client_info.package_name);if(!p.includes('com.fitnessideas.app')){console.error('google-services.json is for '+p+', not com.fitnessideas.app');process.exit(1)}"
+            npm install --no-audit --no-fund @capacitor-firebase/messaging@8
+          else
+            echo "::warning::google-services.json is missing, so this app has no phone notifications"
+          fi
           npx cap add android
+          if [ -f ../google-services.json ]; then cp ../google-services.json android/app/google-services.json; fi
 
       - name: Put in the app icon, opening screen and version
         working-directory: build
@@ -82,6 +90,19 @@ jobs:
               const m = await sharp(p).metadata();
               fs.writeFileSync(p, await onBlack(m.width, m.height, Math.round(Math.min(m.width, m.height) * 0.45)));
             }
+            // Small white logo for the notification bar
+            const alpha = await sharp(logo).flatten({ background: black }).resize(96, 96, { fit: 'contain', background: black }).greyscale().raw().toBuffer();
+            const white = Buffer.alloc(96 * 96 * 4, 255);
+            for (let i = 0; i < 96 * 96; i++) white[i * 4 + 3] = alpha[i * (alpha.length / 9216)];
+            fs.mkdirSync(path.join(res, 'drawable-xxxhdpi'), { recursive: true });
+            await sharp(white, { raw: { width: 96, height: 96, channels: 4 } }).png().toFile(path.join(res, 'drawable-xxxhdpi/ic_stat_logo.png'));
+            if (fs.existsSync('android/app/google-services.json')) {
+              const mf = 'android/app/src/main/AndroidManifest.xml';
+              let m = fs.readFileSync(mf, 'utf8');
+              m = m.replace('</application>', `    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_logo" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="news" />\n    </application>`)
+                .replace('</manifest>', '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>');
+              fs.writeFileSync(mf, m);
+            }
           })().catch(e => { console.error(e); process.exit(1); });
           JS
           node icons.cjs
@@ -101,3 +122,4 @@ jobs:
         run: |
           gh release delete test --yes --cleanup-tag || true
           gh release create test fitness-ideas.apk --target "$GITHUB_SHA" --title "Test app 1.0.${{ github.run_number }}" --notes "For testing on our own phones only."
+
