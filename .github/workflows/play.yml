@@ -1,0 +1,138 @@
+# Makes the file for Google Play. It runs only when you press "Run workflow".
+# Needs two repository secrets: PLAY_KEY and PLAY_KEY_PASS.
+name: Build for Play Store
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: play
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Check the two secrets
+        env:
+          PLAY_KEY: ${{ secrets.PLAY_KEY }}
+          PLAY_KEY_PASS: ${{ secrets.PLAY_KEY_PASS }}
+        run: |
+          test -n "$PLAY_KEY" && test -n "$PLAY_KEY_PASS" || { echo "::error::Add the secrets PLAY_KEY and PLAY_KEY_PASS first"; exit 1; }
+          echo "$PLAY_KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/play.p12"
+          keytool -list -keystore "$RUNNER_TEMP/play.p12" -storepass "$PLAY_KEY_PASS" -alias upload > /dev/null || { echo "::error::PLAY_KEY or PLAY_KEY_PASS is not right"; exit 1; }
+
+      - name: Create the Android project
+        run: |
+          mkdir -p build/www
+          cp index.html manifest.webmanifest *.png build/www/
+          # The Play Store app: no UMS payment and no BMI calculator inside the app
+          sed -i 's/const PLAY_BUILD = false;/const PLAY_BUILD = true;/' build/www/index.html
+          grep -q 'const PLAY_BUILD = true;' build/www/index.html
+          grep -q 'PLAY_BUILD ? "" : tile("bmi"' build/www/index.html || { echo "::error::Upload the newest index.html first"; exit 1; }
+          cd build
+          cat > package.json <<'JSON'
+          { "name": "fitness-ideas", "version": "1.0.0", "private": true }
+          JSON
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.fitnessideas.app",
+            "appName": "Fitness Ideas",
+            "webDir": "www",
+            "backgroundColor": "#000000",
+            "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" }, "FirebaseMessaging": { "presentationOptions": ["alert", "sound", "badge"] } }
+          }
+          JSON
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8 sharp jsqr@1.4.0
+          cp node_modules/jsqr/dist/jsQR.js www/jsQR.js
+          # Phone notifications need google-services.json beside index.html. Without it the app still builds, only without notifications.
+          if [ -f ../google-services.json ]; then
+            node -e "const p=require('../google-services.json').client.map(c=>c.client_info.android_client_info.package_name);if(!p.includes('com.fitnessideas.app')){console.error('google-services.json is for '+p+', not com.fitnessideas.app');process.exit(1)}"
+            npm install --no-audit --no-fund @capacitor-firebase/messaging@8
+          else
+            echo "::warning::google-services.json is missing, so this app has no phone notifications"
+          fi
+          npx cap add android
+          if [ -f ../google-services.json ]; then cp ../google-services.json android/app/google-services.json; fi
+
+      - name: Put in the app icon, opening screen and version
+        working-directory: build
+        run: |
+          cat > icons.cjs <<'JS'
+          const sharp = require('sharp'), fs = require('fs'), path = require('path');
+          const res = 'android/app/src/main/res', icon = 'www/icon-512.png', logo = 'www/logo.png', black = { r: 0, g: 0, b: 0, alpha: 1 };
+          const onBlack = async (w, h, size) => sharp({ create: { width: w, height: h, channels: 4, background: black } })
+            .composite([{ input: await sharp(logo).resize(size, size, { fit: 'contain', background: black }).toBuffer() }]).png().toBuffer();
+          (async () => {
+            const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+            for (const [name, s] of Object.entries(sizes)) {
+              const dir = path.join(res, 'mipmap-' + name), round = Buffer.from(`<svg width="${s}" height="${s}"><circle cx="${s / 2}" cy="${s / 2}" r="${s / 2}"/></svg>`);
+              fs.mkdirSync(dir, { recursive: true });
+              await sharp(icon).resize(s, s).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp(await sharp(icon).resize(s, s).ensureAlpha().png().toBuffer()).composite([{ input: round, blend: 'dest-in' }]).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              const f = Math.round(s * 2.25);
+              fs.writeFileSync(path.join(dir, 'ic_launcher_foreground.png'), await onBlack(f, f, Math.round(f * 0.52)));
+            }
+            fs.writeFileSync(path.join(res, 'values/ic_launcher_background.xml'), '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#000000</color>\n</resources>\n');
+            for (const d of fs.readdirSync(res).filter(d => d.startsWith('drawable'))) {
+              const p = path.join(res, d, 'splash.png');
+              if (!fs.existsSync(p)) continue;
+              const m = await sharp(p).metadata();
+              fs.writeFileSync(p, await onBlack(m.width, m.height, Math.round(Math.min(m.width, m.height) * 0.45)));
+            }
+            // The camera is only for scanning tickets at the gate. Phones without one can still install the app.
+            const am = 'android/app/src/main/AndroidManifest.xml';
+            fs.writeFileSync(am, fs.readFileSync(am, 'utf8').replace('</manifest>', '    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n</manifest>'));
+            // Small white logo for the notification bar
+            const alpha = await sharp(logo).flatten({ background: black }).resize(96, 96, { fit: 'contain', background: black }).greyscale().raw().toBuffer();
+            const white = Buffer.alloc(96 * 96 * 4, 255);
+            for (let i = 0; i < 96 * 96; i++) white[i * 4 + 3] = alpha[i * (alpha.length / 9216)];
+            fs.mkdirSync(path.join(res, 'drawable-xxxhdpi'), { recursive: true });
+            await sharp(white, { raw: { width: 96, height: 96, channels: 4 } }).png().toFile(path.join(res, 'drawable-xxxhdpi/ic_stat_logo.png'));
+            if (fs.existsSync('android/app/google-services.json')) {
+              const mf = 'android/app/src/main/AndroidManifest.xml';
+              let m = fs.readFileSync(mf, 'utf8');
+              m = m.replace('</application>', `    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_logo" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="news" />\n    </application>`)
+                .replace('</manifest>', '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>');
+              fs.writeFileSync(mf, m);
+            }
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          node icons.cjs
+          sed -i -E "s/versionCode [0-9]+/versionCode $((100 + ${{ github.run_number }}))/; s/versionName \"[^\"]+\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          npx cap sync android
+
+      - name: Build and sign the Play Store file
+        working-directory: build/android
+        env:
+          PLAY_KEY_PASS: ${{ secrets.PLAY_KEY_PASS }}
+        run: |
+          T=$(grep -oE 'targetSdkVersion *= *[0-9]+' variables.gradle | grep -oE '[0-9]+$')
+          echo "Target API level: $T"
+          test "$T" -ge 36 || { echo "::error::Google Play needs target API level 36 or higher"; exit 1; }
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/fitness-ideas.aab"
+          jarsigner -keystore "$RUNNER_TEMP/play.p12" -storepass:env PLAY_KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$GITHUB_WORKSPACE/fitness-ideas.aab" upload > /dev/null
+          jarsigner -verify "$GITHUB_WORKSPACE/fitness-ideas.aab" | grep -q 'jar verified'
+          rm -f "$RUNNER_TEMP/play.p12"
+
+      - name: Put the file on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete play --yes --cleanup-tag || true
+          gh release create play fitness-ideas.aab --prerelease --target "$GITHUB_SHA" --title "Play Store file 1.0.${{ github.run_number }}" --notes "Upload fitness-ideas.aab in Play Console."
