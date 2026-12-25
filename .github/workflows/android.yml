@@ -54,7 +54,8 @@ jobs:
             "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" }, "FirebaseMessaging": { "presentationOptions": ["alert", "sound", "badge"] } }
           }
           JSON
-          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8 sharp
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8 sharp jsqr@1.4.0
+          cp node_modules/jsqr/dist/jsQR.js www/jsQR.js
           # Phone notifications need google-services.json beside index.html. Without it the app still builds, only without notifications.
           if [ -f ../google-services.json ]; then
             node -e "const p=require('../google-services.json').client.map(c=>c.client_info.android_client_info.package_name);if(!p.includes('com.fitnessideas.app')){console.error('google-services.json is for '+p+', not com.fitnessideas.app');process.exit(1)}"
@@ -90,6 +91,9 @@ jobs:
               const m = await sharp(p).metadata();
               fs.writeFileSync(p, await onBlack(m.width, m.height, Math.round(Math.min(m.width, m.height) * 0.45)));
             }
+            // The camera is only for scanning tickets at the gate. Phones without one can still install the app.
+            const am = 'android/app/src/main/AndroidManifest.xml';
+            fs.writeFileSync(am, fs.readFileSync(am, 'utf8').replace('</manifest>', '    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n</manifest>'));
             // Small white logo for the notification bar
             const alpha = await sharp(logo).flatten({ background: black }).resize(96, 96, { fit: 'contain', background: black }).greyscale().raw().toBuffer();
             const white = Buffer.alloc(96 * 96 * 4, 255);
@@ -128,3 +132,4 @@ jobs:
         run: |
           gh release delete test --yes --cleanup-tag || true
           gh release create test fitness-ideas.apk --target "$GITHUB_SHA" --title "Test app 1.0.${{ github.run_number }}" --notes "For testing on our own phones only."
+
