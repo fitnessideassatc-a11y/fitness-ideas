@@ -186,7 +186,7 @@ const STARTER = [
 
 const APP_VERSION = 25; // raise by 1 with every new app version
 
-const PLAY_BUILD = false; // the Play Store build turns this on. A Play app may only send people to Google Play for updates.
+const PLAY_BUILD = false; // also hides the BMI calculator, so the Play app has no health features. the Play Store build turns this on. A Play app may only send people to Google Play for updates.
 // UMS includes online meetings, so Google Play does not allow a UPI payment for it inside the app. Members pay it on the website (index.html?ums=1); the Play Store build shows only the status.
 const SITE = "https://fitnessideassatc-a11y.github.io/fitness-ideas/";
 const SERVER = "https://fitness-ideas-notify.fitnessideassatc.workers.dev/"; // sends SMS codes and phone notifications
@@ -394,7 +394,7 @@ home: () => { const e = nextUp(), on = e && isOn(e), n = unread(); return `<head
 ${track ? (c => { const l = vtLeft(track.v,c.goal); return `<button class="st3" data-go="vt"><div><h3>${esc(c.n)}</h3><small>${num(Math.floor(track.v))} / ${num(c.goal)} VP</small><div class="bar"><i style="width:${pc(track.v,c.goal)}%"></i></div></div>${l ? `<strong><span>${num(l)}</span> <span>VP left</span></strong>` : '<span class="pill ok">Qualified</span>'}</button>`; })(VT()) : ""}
 ${umsNeeded() ? `<button class="st3" data-go="ums"><div><h3>View Monthly Universal Membership Recharge</h3><small>${umsPaid ? monthName() : "Pay by the 10th"}</small></div>${umsPill()}</button>` : ""}
 <h2>My events</h2><div class="bx">${[...main(),...(vac() ? [vac()] : [])].sort((a,b) => isOn(b) - isOn(a)).map(eventTile).join("")}</div>
-<h2>My services</h2><div class="ig f">${umsNeeded() ? tile("ums","UMS recharge","ums") : ""}${tile("bmi","BMI","bmi")}${tile("coach","My coach","coach")}${cfg.wa || MAIL ? tile("talk","Talk To Us","talk") : ""}</div></div>`; },
+<h2>My services</h2><div class="ig f">${umsNeeded() ? tile("ums","UMS recharge","ums") : ""}${PLAY_BUILD ? "" : tile("bmi","BMI","bmi")}${tile("coach","My coach","coach")}${cfg.wa || MAIL ? tile("talk","Talk To Us","talk") : ""}</div></div>`; },
 events: () => top("Events",0) + `<div class="pad">${bigVac()}${list()}</div>`,
 tickets: () => { const a = orders.filter(o => o.e !== "ums"); return top("My tickets",0) + `<div class="pad">${a.map(o => row("tk",esc(o.en),`${dt(live(o).d)} · ${o.q} ${o.q === 1 ? "ticket" : "tickets"}`,"tk:"+o.id,pill(o))).join("") || `<div class="c" style="padding:48px 12px;display:grid;gap:14px"><h2>No tickets yet</h2><p class="m">Your ticket shows here after your payment is confirmed.</p><button class="btn" data-tab="events">Browse events</button></div>`}</div>`; },
 tk: id => { const o = orders.find(o => o.id === id); if (!o) return top("Ticket") + '<div class="pad"></div>'; const e = live(o);
@@ -414,7 +414,7 @@ me: () => { const it = (n,label,a,x="") => `<button ${a}>${art(n)}<span>${label}
 return `<header class="ph"><b>${face0()}</b><h1>${esc(me.name)}</h1><span>${esc(me.m)}</span><span>${esc(me.level)} · ${esc(me.id)}</span></header><div class="ml">
 ${admin ? it("admin","Admin Panel",'data-go="admin"',waiting.length ? waiting.length + " to check" : "") : ""}
 ${it("edit","Edit Profile",'data-go="edit"')}${it("tk","My Events",'data-tab="tickets"')}${umsNeeded() ? it("ums","Universal Recharge (UMS)",'data-go="ums"') : ""}${volume ? it("vol","Requalify",'data-go="volume"') : ""}${track ? it("vac","Vacation Tracker",'data-go="vt"') : ""}
-${it("bmi","BMI Calculator",'data-go="bmi"')}${it("coach","Know My Coach",'data-go="coach"')}${it("lock","Change Password",'data-go="pass"')}${it("lang","Switch Language",'data-go="lang"',LANGS.find(l => l[0] === lang)[1])}
+${PLAY_BUILD ? "" : it("bmi","BMI Calculator",'data-go="bmi"')}${it("coach","Know My Coach",'data-go="coach"')}${it("lock","Change Password",'data-go="pass"')}${it("lang","Switch Language",'data-go="lang"',LANGS.find(l => l[0] === lang)[1])}
 ${cfg.wa || MAIL ? it("talk","Talk To Us",'data-go="talk"') : ""}<a href="${SITE}privacy.html" target="_blank" rel="noopener">${art("priv")}<span>Privacy Policy</span>${ic("back")}</a>
 ${it("trash","Delete Account",'data-go="del"')}<button data-act="out">${art("out")}<span>Sign out</span></button><small>Version ${APP_VERSION}</small></div>`; },
 lang: () => top("Switch Language") + `<div class="pad"><p>Choose your language</p>${langPick()}</div>`,
@@ -692,7 +692,7 @@ const draw = keep => {
   const i = v.indexOf(":"), k = i < 0 ? v : v.slice(0,i), a = i < 0 ? "" : v.slice(i+1), y = $("view").scrollTop, out = AUTH.includes(k);
   if (!out && !me) return;
   if (ADMIN.test(k) && !admin) { v = "home"; return draw(); }
-  $("big").hidden = true; stopSelf(); if (k === "vt" && !track) { v = "home"; return draw(); }
+  $("big").hidden = true; stopSelf(); if (k === "bmi" && PLAY_BUILD) { v = "home"; return draw(); } if (k === "vt" && !track) { v = "home"; return draw(); }
   if (k === "volume" && !volume) { v = "home"; return draw(); }
   $("view").innerHTML = `<div class="${keep ? "" : "in"}"${out ? ' style="min-height:100%;display:grid"' : ""}>${V[k](a)}</div>`;
   $("view").scrollTop = keep ? y : 0;
