@@ -1,0 +1,87 @@
+# Makes a small APK that proves to Google that com.fitnessideas.app is ours.
+# Run it by hand and paste the snippet that Play Console shows.
+name: Proof for Google
+
+on:
+  workflow_dispatch:
+    inputs:
+      snippet:
+        description: Paste the snippet from Play Console
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The key that signed the app people already have. A new key would be of no use here, so stop if it is missing.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fitness-ideas-test-key-v1
+          fail-on-cache-miss: true
+
+      - name: Check that this is the key Google shows
+        run: |
+          KEY=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          echo "Key: $KEY"
+          case "$KEY" in 8576c85b0420e20b9ed00487af8c49053e51871f*) echo "Same key" ;; *) echo "::error::This is not the key that Google shows"; exit 1 ;; esac
+
+      - name: Build and sign the APK
+        env:
+          SNIPPET: ${{ inputs.snippet }}
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)
+          mkdir -p p/assets p/res/drawable p/src p/classes p/dex
+          CLEAN=$(printf '%s' "$SNIPPET" | tr -d '[:space:]')
+          test -n "$CLEAN" || { echo "::error::The snippet is empty"; exit 1; }
+          printf '%s' "$CLEAN" > p/assets/adi-registration.properties
+          cp icon-192.png p/res/drawable/icon.png
+          cat > p/AndroidManifest.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.fitnessideas.app">
+            <application android:label="Fitness Ideas" android:icon="@drawable/icon" android:allowBackup="false">
+              <activity android:name="com.fitnessideas.app.Main" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          cat > p/src/Main.java <<'JAVA'
+          package com.fitnessideas.app;
+          public class Main extends android.app.Activity { }
+          JAVA
+          cd p
+          javac --release 11 -classpath "$JAR" -d classes src/Main.java
+          "$BT/d8" --release --min-api 24 --lib "$JAR" --output dex classes/com/fitnessideas/app/Main.class
+          "$BT/aapt2" compile --dir res -o res.zip
+          "$BT/aapt2" link -o base.apk -I "$JAR" --manifest AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 36 --version-code 1 --version-name 1.0 -A assets res.zip
+          zip -q -j base.apk dex/classes.dex
+          "$BT/zipalign" -f 4 base.apk aligned.apk
+          "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out ../google-proof.apk aligned.apk
+          cd ..
+          "$BT/apksigner" verify --print-certs google-proof.apk
+          test "$("$BT/aapt2" dump packagename google-proof.apk)" = "com.fitnessideas.app"
+          test "$(unzip -p google-proof.apk assets/adi-registration.properties)" = "$CLEAN"
+
+      - name: Put the file on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete proof --yes --cleanup-tag || true
+          gh release create proof google-proof.apk --prerelease --target "$GITHUB_SHA" --title "Proof for Google" --notes "Only for Play Console. Do not install this file."
